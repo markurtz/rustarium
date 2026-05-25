@@ -28,9 +28,6 @@
   </a>
   <br/>
   <!-- Issues & Support -->
-  <a href="https://github.com/markurtz/rustarium/issues?q=is%3Aissue+is%3Aclosed">
-    <img src="https://img.shields.io/github/issues-closed/markurtz/rustarium?label=Issues%20Closed" alt="Closed Issues">
-  </a>
   <a href="https://github.com/markurtz/rustarium/issues?q=is%3Aissue+is%3Aopen">
     <img src="https://img.shields.io/github/issues/markurtz/rustarium?label=Issues%20Open" alt="Open Issues">
   </a>
@@ -82,15 +79,15 @@ Coming soon!
 
 ## Core Concepts
 
-This project is built using modern Python tooling, enforcing strict code quality standards with Ruff and Mypy, and providing a robust Pydantic-driven settings architecture for configuration resolution.
+This project is built using modern Python tooling, enforcing strict code quality standards with Ruff and Astral's ty, and providing a robust Pydantic-driven settings architecture for configuration resolution.
 
 ### Component Architecture
 
 The repository is structured to separate documentation, application logic, and testing cleanly:
 
 - `src/rustarium/`: The primary application source code.
-- `tests/`: Comprehensive test suite ensuring reliability, organized into `unit/`, `integration/`, and `e2e/`.
-- `docs/`: Source code for the MkDocs Material documentation site, including step-by-step guides, references, and getting started tutorials.
+- `tests/`: Comprehensive test suite ensuring reliability, organized into `python/unit/`, `python/integration/`, and `e2e/`.
+- `docs/`: Source code for the Zensical documentation site, including step-by-step guides, references, and getting started tutorials.
 - `examples/`: Runnable reference projects demonstrating real-world configurations.
 - `.github/workflows/`: Advanced CI/CD pipelines governing the project lifecycle, built around reusable workflow templates.
 

@@ -1,0 +1,217 @@
+---
+# Copyright 2026 markurtz
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+name: "CI — Weekly"
+on:
+  schedule:
+    - cron: "0 0 * * 0"  # 00:00 UTC every Sunday
+  workflow_dispatch:
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  # ── Stage 1: Security Audit ────────────────────────────────────────────────
+  project-security:
+    name: "Project Security Audit"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Run Project Security
+        uses: ./.github/actions/project/security
+        with:
+          force-run: "true"
+  python-security:
+    name: "Python Security Audit"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Run Python Security
+        uses: ./.github/actions/python/security
+        with:
+          python-version: "3.10"
+          force-run: "true"
+  rust-security:
+    name: "Rust Security Audit"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Run Rust Security
+        uses: ./.github/actions/rust/security
+        with:
+          force-run: "true"
+  oci-security:
+    name: "OCI Security Audit"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Run OCI Security
+        uses: ./.github/actions/oci/security
+        with:
+          force-run: "true"
+
+  # ── Stage 2: Build ─────────────────────────────────────────────────────────
+  python-build:
+    name: "Python Build (Py ${{ matrix.python-version }})"
+    needs:
+      - python-security
+      - project-security
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version:
+          - "3.10"
+          - "3.11"
+          - "3.12"
+          - "3.13"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Run Python Build
+        uses: ./.github/actions/python/build
+        with:
+          python-version: ${{ matrix.python-version }}
+          force-run: "true"
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882  # v4.4.3
+        with:
+          name: build-artifact-weekly-py${{ matrix.python-version }}-${{ github.run_id }}
+          path: dist/
+          retention-days: 7
+  oci-build:
+    name: "OCI Build"
+    needs:
+      - oci-security
+      - project-security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Run OCI Build
+        uses: ./.github/actions/oci/build
+        with:
+          save-image: "true"
+          force-run: "true"
+      - name: Upload OCI Image Tarball
+        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882  # v4.4.3
+        with:
+          name: build-artifact-oci-weekly-${{ github.run_id }}
+          path: rustarium-latest.tar
+          retention-days: 7
+
+  # ── Stage 3: Tests ─────────────────────────────────────────────────────────
+  project-tests:
+    name: "Project Tests (Doc Tests)"
+    needs:
+      - project-security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Run Project Tests
+        uses: ./.github/actions/project/tests
+        with:
+          test-level: "integration"
+          force-run: "true"
+  project-e2e-tests:
+    name: "Project E2E Tests"
+    needs:
+      - project-security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Run Project E2E Tests
+        uses: ./.github/actions/project/tests
+        with:
+          test-level: "e2e"
+          force-run: "true"
+  python-tests:
+    name: "Python Tests (Py ${{ matrix.python-version }})"
+    needs:
+      - python-build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version:
+          - "3.10"
+          - "3.11"
+          - "3.12"
+          - "3.13"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Download Build Artifact
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372ec801d16  # v4.1.8
+        with:
+          name: build-artifact-weekly-py${{ matrix.python-version }}-${{ github.run_id }}
+          path: dist/
+      - name: Run Python Tests
+        uses: ./.github/actions/python/tests
+        with:
+          python-version: ${{ matrix.python-version }}
+          test-level: "all"
+          test-category: "regression"
+          generate-coverage: "true"
+          force-run: "true"
+      - name: Upload Python Coverage Report
+        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882  # v4.4.3
+        with:
+          name: coverage-report-unit-python-py${{ matrix.python-version }}-${{ github.run_id
+            }}
+          path: coverage/python/
+          retention-days: 14
+  rust-tests:
+    name: "Rust Tests"
+    needs:
+      - rust-security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Run Rust Tests
+        uses: ./.github/actions/rust/tests
+        with:
+          test-level: "all"
+          test-category: "regression"
+          generate-coverage: "true"
+          force-run: "true"
+      - name: Upload Rust Coverage Report
+        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882  # v4.4.3
+        with:
+          name: coverage-report-unit-rust-${{ github.run_id }}
+          path: coverage/rust/
+          retention-days: 14
+  oci-tests:
+    name: "OCI Tests"
+    needs:
+      - oci-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Download OCI Image Tarball
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372ec801d16  # v4.1.8
+        with:
+          name: build-artifact-oci-weekly-${{ github.run_id }}
+      - name: Run OCI Structure Tests
+        uses: ./.github/actions/oci/tests
+        with:
+          test-level: "e2e"
+          force-run: "true"

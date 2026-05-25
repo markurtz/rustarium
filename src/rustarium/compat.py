@@ -13,12 +13,15 @@ from __future__ import annotations
 import types
 from typing import Annotated
 
+_opentelemetry_trace: types.ModuleType | None
 try:
-    from opentelemetry import (
-        trace as _opentelemetry_trace,  # type: ignore[import-not-found]
+    from opentelemetry import (  # type: ignore[import-not-found, unused-ignore]
+        trace as _opentelemetry_trace_mod,
     )
+
+    _opentelemetry_trace = _opentelemetry_trace_mod
 except ImportError:
-    _opentelemetry_trace = None  # type: ignore[assignment]
+    _opentelemetry_trace = None
 
 __all__ = ["opentelemetry_trace"]
 

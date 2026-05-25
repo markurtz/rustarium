@@ -18,7 +18,7 @@ When you open a Pull Request against `main`, the `development.yml` workflow is t
 
 **What it enables:**
 
-- **Quality Gates:** Runs `hatch run lint:check` (Ruff/mdformat) and `hatch run types:check` (Mypy) to enforce consistent formatting and type safety.
+- **Quality Gates:** Runs `hatch run all:lint` (Ruff/mdformat/etc.) and `hatch run all:types` (Astral's ty/cargo check) to enforce consistent formatting and type safety.
 - **Security Audits:** Scans for vulnerabilities in dependencies and code patterns.
 - **Testing:** Runs the unit and integration test suites. The PR will be blocked from merging if any tests fail.
 - **Documentation Previews:** Verifies that the documentation can be built cleanly.
@@ -62,7 +62,7 @@ To maintain consistency and reduce duplication, our lifecycle pipelines rely on 
 - `_tests.yml`: Orchestrates test suite execution (unit, integration, e2e).
 - `_quality.yml`: Defines the exact linting and type-checking commands.
 - `_security.yml`: Configures dependency scanning and SAST tooling.
-- `_docs.yml`: Handles building MkDocs.
+- `_docs.yml`: Handles building documentation using Zensical.
 - `_build_package.yml`: Standardizes artifact generation.
 
 By relying on templates, we ensure that the exact same linting rules are applied whether you are testing a PR, running a nightly build, or deploying a release.
@@ -72,4 +72,3 @@ ______________________________________________________________________
 **Next Steps:**
 
 - See the [Contributing Guide](../community/contributing.md) for details on how to set up your local environment.
-- Review the [Repository Setup](repository-setup.md) guide if you are the maintainer configuring these workflows for the first time.

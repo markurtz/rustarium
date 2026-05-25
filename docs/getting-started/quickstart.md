@@ -39,11 +39,11 @@ Ensure everything is configured correctly by running the pre-configured quality 
 
 ```bash
 # Run linting and type checking
-hatch run lint:check
-hatch run types:check
+hatch run all:lint
+hatch run all:types
 
 # Run tests
-hatch run test:all
+hatch run all:tests
 ```
 
 If all tests pass, your new project is successfully bootstrapped and ready for development!
@@ -55,8 +55,7 @@ If all tests pass, your new project is successfully bootstrapped and ready for d
 
 Now that your project is ready, explore what `rustarium` provides:
 
-- **[Repository Setup](../guides/repository-setup.md)** — Complete your GitHub configuration (Actions, Discussions, PyPI publishing).
 - **[Guides](../guides/index.md)** — Task-specific deep dives including CI/CD workflows.
 - **[Reference](../reference/index.md)** — Full configuration reference.
 
-**Next:** [Repository Setup →](../guides/repository-setup.md)
+**Next:** [Guides →](../guides/index.md)

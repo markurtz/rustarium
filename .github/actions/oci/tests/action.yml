@@ -1,0 +1,78 @@
+---
+# Copyright 2026 markurtz
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+name: "OCI Tests"
+description: "Runs container structure tests against the built image"
+inputs:
+  test-level:
+    description: "Test level: unit, integration, e2e, or all"
+    required: false
+    default: "all"
+  test-category:
+    description: "Test category (not applicable for container structure tests)"
+    required: false
+    default: "all"
+  python-version:
+    description: "Python version to set up"
+    required: false
+    default: "3.10"
+  force-run:
+    description: "Always run even if no changes are detected"
+    required: false
+    default: "false"
+runs:
+  using: "composite"
+  steps:
+    - name: Detect changes
+      uses: dorny/paths-filter@d1c1ffe0248fe513906c8e24db8ea791d46f8590  # v3.0.3
+      id: filter
+      with:
+        filters: .github/paths-filter.yml
+    - name: Set up Python & Hatch
+      if: steps.filter.outputs.oci_tests == 'true' || inputs.force-run == 'true'
+      uses: ./.github/actions/utility/setup-python
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install container-structure-test
+      if: steps.filter.outputs.oci_tests == 'true' || inputs.force-run == 'true'
+      shell: bash
+      run: |-
+        OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
+        ARCH="$(uname -m)"
+        if [ "$ARCH" = "x86_64" ]; then ARCH="amd64"; fi
+        if [ "$ARCH" = "aarch64" ] || [ "$ARCH" = "arm64" ]; then ARCH="arm64"; fi
+        curl -LO "https://github.com/GoogleContainerTools/container-structure-test/releases/download/v1.22.1/container-structure-test-${OS}-${ARCH}"
+        chmod +x "container-structure-test-${OS}-${ARCH}"
+        sudo mv "container-structure-test-${OS}-${ARCH}" /usr/local/bin/container-structure-test
+    - name: Run OCI Structure Tests
+      if: steps.filter.outputs.oci_tests == 'true' || inputs.force-run == 'true'
+      shell: bash
+      run: |-
+        LEVEL="${{ inputs.test-level }}"
+        if [ "$LEVEL" = "e2e" ] || [ "$LEVEL" = "all" ]; then
+          # Optimize: check if image is already built/loaded by build job
+          if docker image inspect rustarium:latest >/dev/null 2>&1; then
+            echo "[INFO] OCI image rustarium:latest is already loaded. Running structure tests directly..."
+            hatch run -e oci python scripts/run_oci.py cstest
+          else
+            echo "[INFO] OCI image rustarium:latest not found. Building and running E2E tests..."
+            hatch run oci:tests-e2e
+          fi
+        else
+          if [ "$LEVEL" = "unit" ]; then
+            hatch run oci:tests-unit
+          elif [ "$LEVEL" = "integration" ]; then
+            hatch run oci:tests-int
+          fi
+        fi

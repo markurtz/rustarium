@@ -34,7 +34,7 @@
 # -----------------------------------------------------------------------------
 docs/                           @markurtz
 *.md                            @markurtz
-mkdocs.yml                      @markurtz
+zensical.toml                      @markurtz
 
 # -----------------------------------------------------------------------------
 # Security-Sensitive Files
@@ -43,7 +43,6 @@ mkdocs.yml                      @markurtz
 # -----------------------------------------------------------------------------
 SECURITY.md                     @markurtz
 .github/dependabot.yml          @markurtz
-.pre-commit-config.yaml         @markurtz
 
 # -----------------------------------------------------------------------------
 # Core Source Code

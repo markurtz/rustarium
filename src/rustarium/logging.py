@@ -230,7 +230,7 @@ def configure_logger(settings: LoggingSettings | None = None) -> None:
     else:
         final_filter = None if filter_val is False else filter_val  # type: ignore[assignment]
 
-    _HANDLER_ID = logger.add(
+    _HANDLER_ID = logger.add(  # ty: ignore[no-matching-overload]
         settings.sink,  # type: ignore[arg-type]
         level=settings.level,
         filter=final_filter,  # type: ignore[arg-type]

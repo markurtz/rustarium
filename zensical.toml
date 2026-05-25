@@ -1,0 +1,39 @@
+# Copyright 2026 markurtz
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+[project]
+site_name = "rustarium"
+site_url = "https://markurtz.github.io/rustarium/"
+site_description = "A high-performance, telemetrized process orchestrator and sandbox for Python and WASM, forged in Rust."
+site_author = "markurtz"
+repo_url = "https://github.com/markurtz/rustarium"
+repo_name = "markurtz/rustarium"
+nav = [
+    "index.md",
+    {"Getting Started" = ["getting-started/index.md", "getting-started/installation.md", "getting-started/quickstart.md"]},
+    {Guides = ["guides/index.md", "guides/github-workflows.md"]},
+    {Examples = ["examples/index.md"]},
+    {Reference = ["reference/index.md", "reference/cli.md", "reference/python_api.md", "reference/rust_api.md", "reference/python_coverage.md", "reference/rust_coverage.md"]},
+    {Community = ["community/index.md", "community/agents.md", "community/code-of-conduct.md", "community/contributing.md", "community/developing.md", "community/security.md", "community/support.md"]},
+]
+
+[project.theme]
+variant = "modern"
+features = ["navigation.indexes"]
+
+[project.plugins.macros]
+module_name = "docs/scripts/macros"
+
+[project.plugins.mkdocstrings]
+handlers = { python = { paths = ["src"] } }

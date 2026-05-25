@@ -28,9 +28,9 @@ For comprehensive context and full documentation, please see [llms-full.txt](llm
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/branding/logo-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/branding/logo-light.svg">
-    <img alt="rustarium Logo" src="docs/assets/branding/logo-light.svg" width="400">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/markurtz/rustarium/main/docs/assets/branding/logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/markurtz/rustarium/main/docs/assets/branding/logo-light.svg">
+    <img alt="rustarium Logo" src="https://raw.githubusercontent.com/markurtz/rustarium/main/docs/assets/branding/logo-light.svg" width="400">
   </picture>
 </p>
 
@@ -43,12 +43,12 @@ For comprehensive context and full documentation, please see [llms-full.txt](llm
   <a href="https://github.com/markurtz/rustarium/releases">
     <img src="https://img.shields.io/github/v/release/markurtz/rustarium?label=Release" alt="GitHub Release">
   </a>
-<!--   <a href="https://pypi.org/project/rustarium/">
+  <a href="https://pypi.org/project/rustarium/">
     <img src="https://img.shields.io/pypi/v/rustarium?label=PyPI" alt="PyPI Release">
-  </a> -->
-<!--   <a href="https://pypi.org/project/rustarium/">
+  </a>
+  <a href="https://pypi.org/project/rustarium/">
     <img src="https://img.shields.io/pypi/pyversions/rustarium?label=Python" alt="Supported Python Versions">
-  </a> -->
+  </a>
   <br/>
   <!-- CI/CD & Build Status -->
   <a href="https://github.com/markurtz/rustarium/actions/workflows/main.yml">
@@ -56,21 +56,16 @@ For comprehensive context and full documentation, please see [llms-full.txt](llm
   </a>
   <br/>
   <!-- Issues & Support -->
-  <a href="https://github.com/markurtz/rustarium/issues?q=is%3Aissue+is%3Aclosed">
-    <img src="https://img.shields.io/github/issues-closed/markurtz/rustarium?label=Issues%20Closed" alt="Closed Issues">
-  </a>
-  <!-- Uncomment to display open issues:
   <a href="https://github.com/markurtz/rustarium/issues?q=is%3Aissue+is%3Aopen">
     <img src="https://img.shields.io/github/issues/markurtz/rustarium?label=Issues%20Open" alt="Open Issues">
   </a>
-  -->
   <a href="https://opensource.org/licenses/Apache-2.0">
     <img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://markurtz.github.io/rustarium">Documentation</a> |
+  <a href="https://markurtz.github.io/rustarium/">Documentation</a> |
   <a href="https://github.com/markurtz/rustarium/milestones">Roadmap</a> |
   <a href="https://github.com/markurtz/rustarium/issues">Issues</a> |
   <a href="https://github.com/markurtz/rustarium/discussions">Discussions</a>
@@ -82,32 +77,21 @@ ______________________________________________________________________
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/branding/user-flow-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/branding/user-flow-light.svg">
-    <img alt="User Flow Diagram" src="docs/assets/branding/user-flow-light.svg" width="800">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/markurtz/rustarium/main/docs/assets/branding/user-flow-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/markurtz/rustarium/main/docs/assets/branding/user-flow-light.svg">
+    <img alt="User Flow Diagram" src="https://raw.githubusercontent.com/markurtz/rustarium/main/docs/assets/branding/user-flow-light.svg" width="800">
   </picture>
 </p>
 
-Welcome to the rustarium template repository! This template provides a robust foundation for building high-quality, scalable software projects. It includes standard directories, issue templates, CI/CD workflows, and comprehensive placeholder documentation.
-
-To use this template, run `uv run scripts/bootstrap.py` to automatically configure your project with your organization and repository details, update the placeholder SVG images in `docs/assets/branding/`, and you are ready to start coding.
+Welcome to the rustarium repository!
 
 ### Why Use rustarium?
 
-- **Consistency:** Enforces a standardized layout and structure across your organization's repositories.
-- **Speed:** Bootstraps your project with pre-configured Actions, badges, and templates so you don't start from scratch.
-- **Best Practices:** Baked-in guides for contributing, security, and developer setup.
+Coming soon!
 
 ### Comparisons
 
-When evaluating rustarium against other templates, consider the following differences:
-
-| Feature            | rustarium Template            | Standard GitHub Init | Cookiecutter / Copier      |
-| :----------------- | :------------------------------- | :------------------- | :------------------------- |
-| **Setup Speed**    | Very Fast                        | Fast                 | Slower (requires CLI tool) |
-| **Visual Assets**  | Pre-configured Light/Dark assets | None                 | Varies                     |
-| **CI/CD Built-in** | Yes (GitHub Actions)             | No                   | Optional                   |
-| **Complexity**     | Low (Find and Replace)           | None                 | Medium (Jinja templates)   |
+Coming soon!
 
 ## What's New
 
@@ -119,56 +103,52 @@ This project has just been instantiated from the template repository. Keep an ey
 
 ## Quick Start
 
-```bash
-pip install rustarium
-```
-
-For full installation options (from source, Docker, platform-specific notes) and step-by-step onboarding, see the **[Getting Started guide](https://markurtz.github.io/rustarium/getting-started/)**.
+Coming soon!
 
 ## Core Concepts
 
-This project is built using modern Python tooling, enforcing strict code quality standards with Ruff and Mypy, and providing a robust Pydantic-driven settings architecture for configuration resolution.
+This project is built using modern Python tooling, enforcing strict code quality standards with Ruff and Astral's ty, and providing a robust Pydantic-driven settings architecture for configuration resolution.
 
 ### Component Architecture
 
 The repository is structured to separate documentation, application logic, and testing cleanly:
 
 - `src/rustarium/`: The primary application source code.
-- `tests/`: Comprehensive test suite ensuring reliability, organized into `unit/`, `integration/`, and `e2e/`.
-- `docs/`: Source code for the MkDocs Material documentation site, including step-by-step guides, references, and getting started tutorials.
+- `tests/`: Comprehensive test suite ensuring reliability, organized into `python/unit/`, `python/integration/`, and `e2e/`.
+- `docs/`: Source code for the Zensical documentation site, including step-by-step guides, references, and getting started tutorials.
 - `examples/`: Runnable reference projects demonstrating real-world configurations.
 - `.github/workflows/`: Advanced CI/CD pipelines governing the project lifecycle, built around reusable workflow templates.
 
 ## Advanced Usage
 
-Please check the [`examples/`](examples/) directory for advanced examples and configurations.
+Please check the [`examples/`](https://github.com/markurtz/rustarium/tree/main/examples/) directory for advanced examples and configurations.
 
 ## General
 
 ### Contributing
 
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for more details. For development setup, check out [DEVELOPING.md](DEVELOPING.md).
-Please ensure you follow our [Code of Conduct](CODE_OF_CONDUCT.md) in all interactions.
+We welcome contributions! Please see our [Contributing Guide](https://github.com/markurtz/rustarium/blob/main/CONTRIBUTING.md) for more details. For development setup, check out [DEVELOPING.md](https://github.com/markurtz/rustarium/blob/main/DEVELOPING.md).
+Please ensure you follow our [Code of Conduct](https://github.com/markurtz/rustarium/blob/main/CODE_OF_CONDUCT.md) in all interactions.
 
 ### Support and Security
 
-- For help and general questions, see [SUPPORT.md](SUPPORT.md).
-- To report a security vulnerability, please refer to our [Security Policy](SECURITY.md).
+- For help and general questions, see [SUPPORT.md](https://github.com/markurtz/rustarium/blob/main/SUPPORT.md).
+- To report a security vulnerability, please refer to our [Security Policy](https://github.com/markurtz/rustarium/blob/main/SECURITY.md).
 
 ### AI & LLM Tooling
 
 This repository includes first-class support for agentic and LLM-assisted development workflows:
 
-- **[AGENTS.md](AGENTS.md):** Repository-specific instructions for AI coding agents (Codex, Copilot Workspace, Gemini, Claude, Cursor, and similar tools). Contains the authoritative guide for project structure, executable commands, code style, and critical constraints.
-- **[llms.txt](llms.txt):** A machine-readable index of the project's documentation, following the [llms.txt specification](https://llmstxt.org/). Served at `/llms.txt` on the documentation site to help LLMs quickly locate and consume relevant content.
+- **[AGENTS.md](https://github.com/markurtz/rustarium/blob/main/AGENTS.md):** Repository-specific instructions for AI coding agents (Codex, Copilot Workspace, Gemini, Claude, Cursor, and similar tools). Contains the authoritative guide for project structure, executable commands, code style, and critical constraints.
+- **[llms.txt](https://github.com/markurtz/rustarium/blob/main/llms.txt):** A machine-readable index of the project's documentation, following the [llms.txt specification](https://llmstxt.org/). Served at `/llms.txt` on the documentation site to help LLMs quickly locate and consume relevant content.
 
 ### License
 
-This project is licensed under the Apache License 2.0. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the Apache License 2.0. See the [LICENSE](https://github.com/markurtz/rustarium/blob/main/LICENSE) file for details.
 
 ### Citations
 
-If you use this template or the resulting software in your research, please cite it using the following BibTeX entry:
+If you use this repository or the resulting software in your research, please cite it using the following BibTeX entry:
 
 ```bibtex
 @software{rustarium,
@@ -178,7 +158,6 @@ If you use this template or the resulting software in your research, please cite
   url = {https://github.com/markurtz/rustarium}
 }
 ```
-
 
 ## File: AGENTS.md
 
@@ -206,17 +185,19 @@ If you use this template or the resulting software in your research, please cite
 ## Repository Layout
 
 - `.github/workflows/`: CI/CD pipelines. Files prefixed with `_` are reusable templates.
-- `docs/`: MkDocs Material source.
+- `docs/`: Zensical documentation source.
 - `src/`: Primary application source code.
-- `tests/`: Organized into `unit/`, `integration/`, and `e2e/`.
+- `tests/`: Organized into `python/unit/`, `python/integration/`, and `e2e/`.
 
 ## Executable Commands
 
-- **Linting:** `hatch run lint:check` (Ruff & mdformat) and `hatch run types:check` (Mypy)
-- **Pre-commit:** `pre-commit run --all-files` (Runs formatting and quality checks)
-- **Testing:** `hatch run test:all` (Pytest) and `hatch run test:all-cov` (Coverage)
-- **Docs:** `hatch run docs:serve` / `hatch run docs:build`
-- **Build:** `hatch build`
+- **Formatting:** `hatch run all:format` (or `hatch run python:format`, `hatch run rust:format`, `hatch run project:format`, `hatch run oci:format`)
+- **Linting:** `hatch run all:lint` (cascades to all environments) or individual checks (e.g., `hatch run python:lint`, `hatch run project:lint`)
+- **Type Checking:** `hatch run all:types` (cascades to python/rust check targets) or environment-specific
+- **Testing:** `hatch run all:tests` (runs python + rust unit/integration and project e2e), `hatch run python:tests` (with optional `-cov` suffix)
+- **Security Audits:** `hatch run all:security` or environment-specific (e.g., `hatch run python:security`)
+- **Docs:** `hatch run project:serve-docs` (local dev server) / `hatch run project:build-docs` (static build using Zensical)
+- **Build:** `hatch build` (Maturin Python package build) or `hatch run all:build` (builds python, OCI, docs)
 
 ## Code Style & Patterns
 
@@ -236,14 +217,12 @@ If you use this template or the resulting software in your research, please cite
 
 ## Documentation
 
-- **`docs/`** and **`mkdocs.yml`** control the site. Do not create docs outside the `nav:` tree.
-- `docs/index.md` dynamically includes `README.md` via MkDocs snippets.
+- **`docs/`** and **`zensical.toml`** control the site.
 - Use `{{placeholder}}` variables for templated fields (e.g., `rustarium`, `markurtz`).
 
 ## Agent Notes
 
 _Add notes here when updating instructions for AI agents._
-
 
 ## File: DEVELOPING.md
 
@@ -251,207 +230,334 @@ _Add notes here when updating instructions for AI agents._
 
 This guide provides instructions for setting up your development environment, navigating the project structure, and adhering to our coding standards.
 
-## Prerequisites
+## Setup & Prerequisites
 
-Ensure your system meets the following requirements before getting started:
+Ensure your system meets the requirements below to establish a consistent local development environment, or utilize our containerized development setup.
 
-- **[Docker](https://docs.docker.com/get-docker/)** (Recommended for isolated environments)
-- **[Git](https://git-scm.com/)** (Version control)
-- **[Python](https://www.python.org/)** 3.10+
-- **[Hatch](https://hatch.pypa.io/)** (Project manager)
+### Supported Operating Systems
 
-> [!NOTE]
-> We strongly recommend using our Docker setup to ensure your local environment exactly matches our CI/CD pipelines.
+- **macOS & Linux**: Standard operating systems that are fully supported, actively tested, and maintained.
+- **Windows**: Not officially tested or maintained. Windows users encountering issues should use the [Development Environment Container](#development-environment-container-devcontainer) setup.
 
-## Quick Start (Docker)
+### Development Environment Container (.devcontainer)
 
-> [!IMPORTANT]
-> The `Dockerfile` and `docker-compose.yml` files included in this template are **placeholders** that must be filled in for your specific language stack before they are usable. The default `CMD` in both files will exit with an error if run without modification.
->
-> Once implemented, you can spin up the development environment with:
->
-> ```bash
-> git clone https://github.com/markurtz/rustarium.git
-> cd rustarium
->
-> # Build and start the development environment in the background
-> docker-compose up -d --build
-> ```
+- **Requirements**: [Docker Desktop](https://www.docker.com/products/docker-desktop/) and [VS Code](https://code.visualstudio.com/) with the **Dev Containers** extension installed.
+- **Usage**:
+  1. Clone this repository: `git clone https://github.com/markurtz/rustarium.git`
+  1. Open the project folder in VS Code.
+  1. A prompt will appear: "Reopen in Container". Click it to launch the environment.
+  1. VS Code will build the container, install the stable Rust toolchain, and automatically run `uv sync --all-groups --all-extras` to install and sync the Python environment.
 
-To view the logs of your running containers:
+### Local Setup
 
-```bash
-docker-compose logs -f
-```
+- **[Git](https://git-scm.com/)**: Version control tool. Refer to the [Git Documentation](https://git-scm.com/doc) for installation instructions.
+- **[Docker](https://www.docker.com/)**: Container management system. Install via the [Docker Installation Guide](https://docs.docker.com/get-docker/).
+- **[Python](https://www.python.org/) 3.10 - 3.14**: Core runtime environment. Install via the [Python Downloads Page](https://www.python.org/downloads/).
+- **[Rust & rustup](https://rustup.rs/)**: Stable compiler toolchain. Install via the [Rustup Installer](https://rustup.rs/).
+- **[uv](https://docs.astral.sh/uv/)**: Fast package installer and resolver. Install via the [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/).
+- **[Hatch](https://hatch.pypa.io/)**: Project workflow orchestrator. Install via the [Hatch installation guide](https://hatch.pypa.io/latest/install/).
 
-## Local Setup
+## Developer Quickstart
 
-If you prefer to develop directly on your host machine, this project uses [uv](https://docs.astral.sh/uv/) for environment management and dependency resolution, alongside [Hatch](https://hatch.pypa.io/) as our command orchestrator.
+Once your environment is set up (either via the Dev Container or manually), follow this self-contained workflow for a complete end-to-end development cycle:
 
-> [!NOTE]
-> **A note on shared tooling:** This project uses [MkDocs](https://www.mkdocs.org/) for documentation.
+### 1. Branching & Changes
+
+Create a new feature branch and make your changes across Python, Rust, or OCI files:
 
 ```bash
-# 1. Install uv and hatch globally (if not already installed)
-curl -LsSf https://astral.sh/uv/install.sh | sh
-uv tool install hatch
-
-# 2. Optionally, set up a Python virtual environment
-uv venv
-source .venv/bin/activate
-
-# 3. Sync the development environment (installs all dependency groups and extras)
-uv sync --all-groups --all-extras
-
-# 4. Run hatch commands directly
-hatch run test:all
-hatch run lint:check
+git checkout -b feat/my-contribution
 ```
 
-### Managing Dependencies
+### 2. Formatting & Linting
 
-Use `uv` to add or update dependencies efficiently:
+Run all formatters and lint checks across the codebase to verify code quality and compliance:
 
 ```bash
-# Add a general dependency
-uv add <package>
+# Auto-format codebase styles and rules
+hatch run all:format  # Cascades to format project, python, rust, and oci files
 
-# Add a development dependency
-uv add --group dev <package>
-
-# Add to a specific extra
-uv add <package> --optional <extra_name>
-
-# Sync targeted groups or extras
-uv sync --group dev
-uv sync --extra <extra_name>
+# Run read-only quality gating validation
+hatch run all:lint    # Cascades to lint project, python, rust, and oci files
 ```
 
-## Running Tests
+### 3. Static Type Analysis
 
-We maintain strict testing standards. Our tests are located in the `tests/` directory and are categorized by tier.
-
-| Test Tier       | Directory            | Description                                                        |
-| :-------------- | :------------------- | :----------------------------------------------------------------- |
-| **Unit**        | `tests/unit/`        | Fast, isolated tests for individual functions and classes.         |
-| **Integration** | `tests/integration/` | Slower tests that verify interactions between multiple components. |
-| **End-to-End**  | `tests/e2e/`         | Full-stack tests simulating real user workflows.                   |
-
-Replace the commands below with those appropriate for your language stack:
+Validate that types resolve correctly across languages:
 
 ```bash
-# Run unit tests
-hatch run test:unit
-
-# Run integration tests
-hatch run test:integration
-
-# Run all tests with coverage
-hatch run test:all-cov
+# Verify static types across Python and Rust
+hatch run all:types
 ```
 
-## Code Quality and Formatting
+### 4. Unit & Integration Testing
 
-We use opinionated formatters and linters to maintain consistency: Ruff for linting/formatting and Mypy for static type checking.
-
-- **Formatters & Linters:**
-  ```bash
-  # Check for linting and formatting issues
-  hatch run lint:check
-  hatch run types:check
-
-  # Auto-format code
-  hatch run lint:format
-  ```
-
-> [!TIP]
-> **IDE Configuration:** We highly recommend configuring your editor (e.g., VSCode, IntelliJ) to format on save using the project's formatting tools. For VSCode, ensure you have the relevant extensions installed and check `.vscode/settings.json` if available.
-
-### Pre-commit Hooks
-
-We use [pre-commit](https://pre-commit.com/) to ensure code quality standards are met before changes are committed. This repository is configured to use our existing Hatch environments for these checks, guaranteeing consistency with CI/CD pipelines.
-
-**Setup:**
-
-1. Install pre-commit globally or in your local virtual environment:
-
-   ```bash
-   uv pip install pre-commit
-   ```
-
-1. Install the git hook scripts:
-
-   ```bash
-   pre-commit install
-   ```
-
-**Usage:**
-
-Once installed, pre-commit will automatically run on the modified files whenever you commit. To run the hooks manually on all files:
+Verify component-level functionality, correctness, and coverage:
 
 ```bash
-pre-commit run --all-files
+# Python unit and integration tests with coverage tracking
+hatch run python:tests-cov
+
+# Rust unit and integration tests
+hatch run rust:tests
+
+# OCI Container Structure Tests (CST)
+hatch run oci:tests
 ```
 
-## Git Workflow & Branching
+### 5. System End-to-End (e2e) Testing
 
-We follow a structured branching strategy to maintain a clean git history.
-
-1. **Branch Naming:**
-
-   - Feature branches: `feature/short-description`
-   - Bug fixes: `bugfix/short-description`
-   - Documentation: `docs/short-description`
-
-1. **Commit Messages:**
-   We encourage following [Conventional Commits](https://www.conventionalcommits.org/).
-
-   - `feat: add new user endpoint`
-   - `fix: resolve crash on startup`
-   - `docs: update developing guide`
-
-1. **Pull Requests:**
-
-   - Push your branch to the remote repository.
-   - Open a Pull Request against the `main` branch.
-   - Ensure all CI checks (tests, linters) pass.
-   - Request a review from at least one core maintainer.
-
-## CI/CD Architecture
-
-This repository uses a modular, standardized GitHub Actions architecture. Workflows are divided into core lifecycle events and reusable helper templates.
-
-### Lifecycle Workflows
-
-| Workflow                            | Trigger                | Purpose                                                                                                                       |
-| :---------------------------------- | :--------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
-| **Development** (`development.yml`) | Pull Request to `main` | Runs quality gates, security audits, unit/integration tests, and builds documentation previews. Blocks merges if checks fail. |
-| **Main** (`main.yml`)               | Push to `main`         | Post-merge validation. Runs unit/integration/e2e tests, quality/security checks, and updates the `latest` documentation.      |
-| **Nightly** (`nightly.yml`)         | Cron (Daily 00:00 UTC) | Runs extended regression tests, alpha builds, nightly documentation deployment, and deeper security analysis.                 |
-| **Release** (`release.yml`)         | Push of `v*.*.*` tag   | Performs full verification, builds immutable release packages, versioned documentation, and publishes artifacts.              |
-| **Weekly** (`weekly.yml`)           | Cron (Sun 00:00 UTC)   | Conducts dependency hygiene and full test suite regression to catch configuration drift.                                      |
-
-### PR Feedback & Cleanup
-
-- **Safe PR Commenting:** The `pr_comment.yml` workflow uses `workflow_run` to securely post CI status comments on pull requests, circumventing write permission limits on forks.
-- **Environment Cleanup:** When a PR is closed or merged, `development_cleanup.yml` automatically removes ephemeral documentation environments and artifacts to maintain a clean workspace.
-
-### Reusable Templates
-
-Our pipelines rely on modular templates located in `.github/workflows/_*.yml` (e.g., `_tests.yml`, `_quality.yml`, `_docs.yml`, `_security.yml`, `_build_package.yml`). This ensures testing granularity and linting rules remain perfectly consistent across all stages of the software lifecycle.
-
-## Building Documentation
-
-Our documentation is built using [MkDocs Material](https://squidfunk.github.io/mkdocs-material/). To preview documentation changes locally:
+Run the complete system-level black-box integration test suite:
 
 ```bash
-# Hatch manages the isolated docs environment
-# Serve documentation on http://127.0.0.1:8000 with hot-reload
-hatch run docs:serve
+hatch run project:tests-e2e
+# Or run the entire test suite (unit + integration + e2e)
+hatch run all:tests
 ```
 
-For further assistance, please refer to our [SUPPORT.md](SUPPORT.md).
+### 6. Local Compilation & Manual Verification
 
+Build the projects and spin them up locally to verify they run cleanly:
+
+```bash
+# Build Python wheels and compile Rust bindings via Maturin
+hatch build
+
+# Build and run the local container orchestrator stack
+hatch run oci:build    # Builds the production image
+docker compose up -d   # Spins up orchestrator stack
+docker compose ps      # Verifies running services and health checks
+docker compose down    # Tears down the compose environment
+```
+
+### 7. Documentation Build Verification
+
+Ensure your documentation changes compile and render without errors:
+
+```bash
+hatch run project:serve-docs
+```
+
+Open `http://localhost:8000` to preview the rendered documentation site.
+
+### 8. Push & Pull Request
+
+Verify formatting and lint check gates locally before pushing your changes:
+
+```bash
+hatch run all:lint
+git push -u origin feat/my-contribution
+```
+
+After pushing successfully, open a Pull Request (PR) on GitHub to trigger the automated CI check pipelines.
+
+## Coding Workflows
+
+Our codebase consists of Python modules, Rust crates, and Docker orchestration tools. Follow the specific guidelines below for each pathway.
+
+All development commands are unified under `pyproject.toml` and managed using Hatch in the format:
+
+```bash
+hatch run [ENVIRONMENT]:[COMMAND]
+```
+
+Or you can use the global orchestrator targets:
+
+```bash
+hatch run all:[COMMAND]
+```
+
+### Subsection 1: Quality Assurance & Analysis
+
+We enforce strict quality controls across the repository using automated formatting, linting, type-checking, and security scanners.
+
+#### 1. Code Formatting
+
+Auto-formats style rules across the codebase.
+
+- **Project level**: Formats Markdown, YAML, and TOML.
+  - *Tools*: `mdformat` (Markdown), `yamlfix` (YAML), `taplo` (TOML).
+  - *Command*: `hatch run project:format`
+- **Python**: Applies import sorting and style changes.
+  - *Tools*: `ruff`.
+  - *Command*: `hatch run python:format`
+- **Rust**: Enforces official Rust layout styles.
+  - *Tools*: `cargo fmt`.
+  - *Command*: `hatch run rust:format`
+- **OCI**: Formats Compose and container specs.
+  - *Tools*: `dclint`.
+  - *Command*: `hatch run oci:format`
+- **Global Orchestrator**: Runs all formatters sequentially.
+  - *Command*: `hatch run all:format`
+
+#### 2. Linting & Verification
+
+Performs read-only validation of codebase syntax and configurations.
+
+- **Project level**: Checks Markdown links, formatting, YAML rules, and TOML.
+  - *Tools*: `mdformat --check`, `yamlfix --check`, `yamllint`, `taplo check`.
+  - *Command*: `hatch run project:lint`
+- **Python**: Validates standard PEP 8, unused imports, and style rules.
+  - *Tools*: `ruff check`.
+  - *Command*: `hatch run python:lint`
+- **Rust**: Runs Clippy compiler lints as errors.
+  - *Tools*: `cargo clippy`.
+  - *Command*: `hatch run rust:lint`
+- **OCI**: Validates Dockerfile syntax and compose files.
+  - *Tools*: `hadolint`, `docker compose config`.
+  - *Command*: `hatch run oci:lint`
+- **Global Orchestrator**: Checks lint rules across all files.
+  - *Command*: `hatch run all:lint`
+
+#### 3. Static Type Checking
+
+Validates type signatures across languages.
+
+- **Python**: Standard type verification.
+  - *Tools*: Astral's `ty`.
+  - *Command*: `hatch run python:types`
+- **Rust**: Compiles target crates to verify type safety.
+  - *Tools*: `cargo check`.
+  - *Command*: `hatch run rust:types`
+- **Global Orchestrator**: Verifies Python and Rust types.
+  - *Command*: `hatch run all:types`
+
+#### 4. Security & Vulnerability Auditing
+
+Scans for secrets, bad dependencies, and insecure patterns.
+
+- **Project level**: Detects hardcoded secrets, checks IaC compliance.
+  - *Tools*: `detect-secrets`, `checkov`, `guarddog`.
+  - *Command*: `hatch run project:security`
+- **Python**: Audits dependencies and code rules.
+  - *Tools*: `semgrep`, `pip-audit`, `ruff` security rules.
+  - *Command*: `hatch run python:security`
+- **Rust**: Validates dependency trees for CVEs and licenses.
+  - *Tools*: `cargo audit`, `cargo deny`.
+  - *Command*: `hatch run rust:security`
+- **OCI**: Scans built containers for CVEs.
+  - *Tools*: `trivy`, `dockle`.
+  - *Command*: `hatch run oci:security`
+- **Global Orchestrator**: Executes security sweeps across the stack.
+  - *Command*: `hatch run all:security`
+
+______________________________________________________________________
+
+### Subsection 2: Testing Strategy
+
+We separate testing into distinct scopes (unit, integration, and end-to-end) across different environment runtimes.
+
+#### 1. Unit & Integration Testing
+
+Verifies isolated functions and component-level communications.
+
+- **Python**:
+  - *Suite command*: `hatch run python:tests`
+  - *Suite with coverage*: `hatch run python:tests-cov` (generates HTML report under `docs/coverage/all/htmlcov`)
+  - *Unit-only*: `hatch run python:tests-unit` (coverage report generated under `docs/coverage/unit/htmlcov` via `hatch run python:tests-unit-cov`)
+  - *Integration-only*: `hatch run python:tests-int` (coverage report generated under `docs/coverage/integration/htmlcov` via `hatch run python:tests-int-cov`)
+  - *Test Markers*: We utilize `@pytest.mark.smoke` (smoke tests), `@pytest.mark.sanity` (standard sanity checks), and `@pytest.mark.regression` (regression verification). Filter tests via `-m` (e.g. `hatch run python:tests -m "smoke"`).
+  > [!CAUTION]
+  > **Pytest Custom Markers Caution**:
+  > Any new custom markers must be explicitly registered in `[tool.pytest.ini_options]` of `pyproject.toml`. Unregistered markers will trigger warnings and fail CI/CD checks.
+- **Rust**:
+  - *Suite command*: `hatch run rust:tests`
+  - *Suite with coverage*: `hatch run rust:tests-cov` (runs `cargo llvm-cov`)
+  - *Unit-only*: `hatch run rust:tests-unit` (checks `lib` and `bins`)
+  - *Integration-only*: `hatch run rust:tests-int` (checks `tests/` directories)
+- **OCI**:
+  - *Suite command*: `hatch run oci:tests`
+  - *Tools*: `container-structure-test` (verifies file placement, configuration settings, and executable commands in built images).
+- **Global Orchestrator**: Runs code tests across both Python and Rust:
+  - *Command*: `hatch run all:tests-code` (with optional `-cov` suffix: `hatch run all:tests-code-cov`)
+
+#### 2. End-to-End (e2e) Testing
+
+Simulates real black-box orchestrator workflows in isolated system paths.
+
+- **Project level**: Runs pytest against the E2E directory to confirm whole-system compliance.
+  - *Command*: `hatch run project:tests-e2e`
+- **Global Orchestrator**: Runs e2e suite through the orchestrator.
+  - *Command*: `hatch run all:tests-e2e`
+
+______________________________________________________________________
+
+### Subsection 3: Build & Distribution Pipelines
+
+These pipelines compile local binaries, generate distribution packages, and compile our developer documentation.
+
+#### 1. Compilation & Package Build
+
+- **Python / Rust Bindings**: Compiles the underlying Rust extension modules and packages Python distribution wheels.
+  - *Tools*: `Maturin` and `hatchling` (configured under `[build-system]` and `[tool.maturin]` in `pyproject.toml`).
+  - *Command*: `hatch build`.
+- **OCI Container Image**: Multi-stage Docker image builds.
+  - *Command*: `hatch run oci:build` (builds `rustarium:latest` injecting build date, git SHA, and version parameters).
+- **Global Orchestrator**: Compiles and builds all package artifacts:
+  - *Command*: `hatch run all:build` (includes python packages, OCI image, and documentation).
+
+#### 2. Documentation Build & Serving
+
+We use **Zensical** to build and preview the project's developer guides, references, and release details.
+
+- **Target configuration**: `zensical.toml`
+- **Live Local Server**: Runs a hot-reloading development preview.
+  - *Command*: `hatch run project:serve-docs` (accessible at `http://localhost:8000`)
+- **Static Assets Compilation**: Compiles the source files into HTML.
+  - *Command*: `hatch run project:build-docs` (outputs to the `site/` folder)
+
+______________________________________________________________________
+
+## CI/CD Workflows
+
+We maintain high quality gates using git workflows, automated reviews, and GitHub Actions pipelines.
+
+### Version Control Standards
+
+- **Tools**: Git
+- **Workflow & Commands**:
+  - **Branching Model**: Standard branch prefixes are enforced:
+    - Features: `feature/short-description`
+    - Bugs: `bugfix/short-description`
+    - Docs: `docs/short-description`
+  - **Commit Messages**: Enforce [Conventional Commits](https://www.conventionalcommits.org/) (e.g. `feat: ...`, `fix: ...`, `docs: ...`).
+  - **Versioning Tags**: Release tags must follow semver format (`v*.*.*`).
+
+### Repository Policy & Pull Requests
+
+- **Tools**: GitHub Pull Requests and Review tools
+- **Workflow & Commands**:
+  - Open a PR against the `main` branch.
+  - All pipeline checks must pass (Linting, static typing, security gates, unit/integration/e2e tests).
+  - Require review and approval from at least one core maintainer before merging.
+
+### GitHub Actions Architecture
+
+Our pipelines use a modular approach to avoid duplication:
+
+- **Tools**: GitHub Actions
+- **Configuration / Manifest Files**: Reusable actions under `.github/actions/...` and triggers under `.github/workflows/...`
+- **Workflow & Commands**:
+  - **Reusable Actions (`.github/actions/...`)**: Common build, cache, and test configuration tasks.
+  - **Workflows (`.github/workflows/...`)**: Triggered pipelines separated into:
+    - **Core Pipelines**:
+      - `development.yml`: PR tests, checks, and docs preview.
+      - `main.yml`: Merges to main; updates latest docs.
+      - `nightly.yml`: Deep vulnerabilities and regression test schedules.
+      - `release.yml`: Tag pushes (`v*.*.*`); packages binary builds.
+      - `weekly.yml`: Dependency and environment health verification.
+    - **Utility Workflows**:
+      - `development_cleanup.yml`: Cleans up transient PR doc deployments.
+
+### Security & Code Scanning Gates
+
+- **Tools**: [Semgrep](https://semgrep.dev/), [Dependabot](https://github.com/dependabot), [Trufflehog](https://github.com/trufflesecurity/trufflehog), and [Trivy](https://github.com/aquasecurity/trivy)
+- **Workflow & Commands**:
+  - Automatic background audits for repository code issues, secret leaks, and package vulnerabilities during PR checks.
+
+______________________________________________________________________
+
+For additional assistance, please refer to our [SUPPORT.md](SUPPORT.md).
 
 ## File: CONTRIBUTING.md
 
@@ -526,7 +632,6 @@ Before you start coding, please refer to our [Development Guide](DEVELOPING.md) 
 
 By contributing to `rustarium`, you agree that your contributions will be licensed under its [Apache 2.0 License](LICENSE).
 
-
 ## File: SECURITY.md
 
 # Security Policy for `rustarium`
@@ -552,7 +657,7 @@ Please check the table below for the versions of `rustarium` that are currently 
 If you discover a security vulnerability, please bring it to our attention right away using one of the following methods:
 
 1. **GitHub Security Advisories (Preferred):** Use the "Report a vulnerability" button on the **[Security tab](https://github.com/markurtz/rustarium/security/advisories)** of this repository.
-1. **Email:** Send your report directly to **[INSERT EMAIL ADDRESS OR SECURITY CONTACT]**. *(Optional: Encrypt your email using our PGP key: [INSERT PGP KEY LINK/FINGERPRINT])*
+1. **Email:** Send your report directly to **contact the maintainers**.
 
 ### What to Include in Your Report
 
@@ -588,7 +693,6 @@ We will handle your report with strict confidentiality. Our process is as follow
 
 *(Note: We currently do not operate a bug bounty program. Disclosures are greatly appreciated but are not eligible for financial rewards at this time.)*
 
-
 ## File: SUPPORT.md
 
 # Support for `rustarium`
@@ -614,16 +718,14 @@ Before reaching out, we recommend checking the following resources. Many common 
 
 If you cannot find an answer in the documentation or existing issues, please open a new issue. To help us resolve your issue faster, please choose the correct venue:
 
-| Issue Type             | Venue                                                                                                      | Description                                                                                                 |
-| :--------------------- | :--------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------- |
+| Issue Type             | Venue                                                                       | Description                                                                                                 |
+| :--------------------- | :-------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------- |
 | **Bug Report**         | [GitHub Issues](https://github.com/markurtz/rustarium/issues/new)           | Use the "Bug Report" template. Provide reproducible steps, environment details, and relevant logs.          |
 | **Feature Request**    | [GitHub Issues](https://github.com/markurtz/rustarium/issues/new)           | Use the "Feature Request" template. Clearly describe your use case and the problem the feature would solve. |
-| **Q&A / General Help** | [GitHub Discussions](https://github.com/markurtz/rustarium/discussions/new) | Start a discussion for questions about how to use `rustarium`, architecture queries, or advice.          |
+| **Q&A / General Help** | [GitHub Discussions](https://github.com/markurtz/rustarium/discussions/new) | Start a discussion for questions about how to use `rustarium`, architecture queries, or advice.             |
 
 Feel free to join the conversation on GitHub Discussions to connect with other users and maintainers.
 
 ## Commercial Support
-
-
 
 At this time, there is no official commercial support available for `rustarium`. Support is provided on a best-effort basis by the open-source community and maintainers.

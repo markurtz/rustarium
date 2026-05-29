@@ -13,12 +13,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 name: "Project Quality"
-description: "Runs project linting and formatting checks (mdformat, yamlfix, yamllint, taplo)"
+description: "Runs project linting, formatting, and security checks"
 inputs:
   python-version:
     description: "Python version to set up"
-    required: false
-    default: "3.10"
+    required: true
   force-run:
     description: "Always run even if no changes are detected"
     required: false
@@ -27,17 +26,47 @@ runs:
   using: "composite"
   steps:
     - name: Detect changes
+      if: inputs.force-run != 'true'
       uses: dorny/paths-filter@d1c1ffe0248fe513906c8e24db8ea791d46f8590  # v3.0.3
       id: filter
       with:
         filters: .github/paths-filter.yml
+    - name: Evaluate changes
+      id: check
+      shell: bash
+      env:
+        FORCE_RUN: ${{ inputs.force-run }}
+        GITHUB_CHANGES: ${{ steps.filter.outputs.github_changes }}
+        PYPROJECT_CHANGES: ${{ steps.filter.outputs.pyproject_changes }}
+        PROJECT_CHANGES: ${{ steps.filter.outputs.project_changes }}
+        OCI_CHANGES: ${{ steps.filter.outputs.oci_changes }}
+      run: |
+        if [[ "$FORCE_RUN" == "true" || \
+              "$GITHUB_CHANGES" == "true" || \
+              "$PYPROJECT_CHANGES" == "true" || \
+              "$PROJECT_CHANGES" == "true" || \
+              "$OCI_CHANGES" == "true" ]]; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=false" >> "$GITHUB_OUTPUT"
+        fi
     - name: Set up Python & Hatch
-      if: steps.filter.outputs.project_quality == 'true' || inputs.force-run == 'true'
+      if: steps.check.outputs.run == 'true'
       uses: ./.github/actions/utility/setup-python
       with:
         python-version: ${{ inputs.python-version }}
-    - name: Run Project Quality Checks
-      if: steps.filter.outputs.project_quality == 'true' || inputs.force-run == 'true'
+    - name: Run Project Lint
+      if: steps.check.outputs.run == 'true'
       shell: bash
       run: |-
         hatch run project:lint
+    - name: Run Project Format
+      if: steps.check.outputs.run == 'true'
+      shell: bash
+      run: |-
+        hatch run project:format
+    - name: Run Project Security Checks
+      if: steps.check.outputs.run == 'true'
+      shell: bash
+      run: |-
+        hatch run project:security

@@ -1,4 +1,3 @@
----
 # Copyright 2026 markurtz
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -12,12 +11,23 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-name: "Project Publish"
-description: "Placeholder action (publishing is handled at component level)"
-runs:
-  using: "composite"
-  steps:
-    - name: Project Publish Info
-      shell: bash
-      run: |-
-        echo "[INFO] Project-level publishing is handled via individual component actions (Python, OCI)."
+#
+# Unless otherwise noted, all files in this directory and its subdirectories
+# are licensed under the Apache License, Version 2.0.
+
+"""
+Shared conftest configuration for examples tests.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+def pytest_configure(config: Any) -> None:
+    """
+    Configure environment variables and handlers before test suite runs.
+
+    :param config: The pytest Config object.
+    """
+    _ = config

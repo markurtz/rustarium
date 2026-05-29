@@ -240,7 +240,7 @@ dependencies = [
 
 [[package]]
 name = "rustarium-core"
-version = "0.0.1"
+version = "0.0.1-dev3+68da829"
 dependencies = [
  "bincode",
  "pyo3",

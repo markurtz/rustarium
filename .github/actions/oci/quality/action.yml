@@ -13,12 +13,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 name: "OCI Quality"
-description: "Runs Dockerfile and Docker Compose linters"
+description: "Runs Dockerfile and Docker Compose linters and security checks"
 inputs:
   python-version:
-    description: "Python version to set up"
-    required: false
-    default: "3.10"
+    description: "Python version to set up for tooling"
+    required: true
   force-run:
     description: "Always run even if no changes are detected"
     required: false
@@ -27,26 +26,55 @@ runs:
   using: "composite"
   steps:
     - name: Detect changes
+      if: inputs.force-run != 'true'
       uses: dorny/paths-filter@d1c1ffe0248fe513906c8e24db8ea791d46f8590  # v3.0.3
       id: filter
       with:
         filters: .github/paths-filter.yml
+    - name: Evaluate changes
+      id: check
+      shell: bash
+      env:
+        FORCE_RUN: ${{ inputs.force-run }}
+        GITHUB_CHANGES: ${{ steps.filter.outputs.github_changes }}
+        OCI_CHANGES: ${{ steps.filter.outputs.oci_changes }}
+        SRC_CHANGES: ${{ steps.filter.outputs.src_changes }}
+        PYPROJECT_CHANGES: ${{ steps.filter.outputs.pyproject_changes }}
+      run: |
+        if [[ "$FORCE_RUN" == "true" || \
+              "$GITHUB_CHANGES" == "true" || \
+              "$OCI_CHANGES" == "true" || \
+              "$SRC_CHANGES" == "true" || \
+              "$PYPROJECT_CHANGES" == "true" ]]; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=false" >> "$GITHUB_OUTPUT"
+        fi
     - name: Set up Python & Hatch
-      if: steps.filter.outputs.oci_quality == 'true' || inputs.force-run == 'true'
+      if: steps.check.outputs.run == 'true'
       uses: ./.github/actions/utility/setup-python
       with:
         python-version: ${{ inputs.python-version }}
-    - name: Install Hadolint
-      if: steps.filter.outputs.oci_quality == 'true' || inputs.force-run == 'true'
-      uses: taiki-e/install-action@d9be7d8cda89035c9c843f78bd44d4f72d8403d4  # v2.79.7
-      with:
-        tool: hadolint
-    - name: Install DCLint
-      if: steps.filter.outputs.oci_quality == 'true' || inputs.force-run == 'true'
-      shell: bash
-      run: npm install -g dclint@3.1.0
-    - name: Run OCI Quality Checks
-      if: steps.filter.outputs.oci_quality == 'true' || inputs.force-run == 'true'
+    - name: Set up OCI Tools
+      if: steps.check.outputs.run == 'true'
+      uses: ./.github/actions/utility/setup-oci
+    - name: Run OCI Lint
+      if: steps.check.outputs.run == 'true'
       shell: bash
       run: |-
         hatch run oci:lint
+    - name: Run OCI Format
+      if: steps.check.outputs.run == 'true'
+      shell: bash
+      run: |-
+        hatch run oci:format
+    - name: Build OCI Image
+      if: steps.check.outputs.run == 'true'
+      shell: bash
+      run: |-
+        hatch run oci:build
+    - name: Run OCI Security Scan
+      if: steps.check.outputs.run == 'true'
+      shell: bash
+      run: |-
+        hatch run oci:security

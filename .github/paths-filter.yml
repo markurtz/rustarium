@@ -12,61 +12,40 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
-# Rustarium Centralized Path Filters
-# ==============================================================================
-# This file centralizes path filters for change detection in workflows
-# and custom actions (evaluated by dorny/paths-filter).
-#
-# Shared CI/CD Constants (Documented for reference across actions/workflows):
-# - Default Python Version: "3.10"
-# - Matrix Python Versions (Dev/Main): ["3.10", "3.13"]
-# - Matrix Python Versions (Nightly): ["3.10", "3.11", "3.12", "3.13"]
-# - Checkout Action Version: "actions/checkout@v4" (v4.2.2 - 11bd71901bbe5b1630ceea73d27597364c9af683)
-# ==============================================================================
-# ── Change Detection Filters ──────────────────────────────────────────────────
-# Evaluated by dorny/paths-filter. Keys correspond to the specific workflow stages.
-docs:
+pyproject_changes:
+  - 'pyproject.toml'
+  - 'uv.lock'
+github_changes:
+  - '.github/**'
+docs_changes:
   - 'docs/**'
-  - 'zensical.toml'
-python_quality:
-  - 'src/**'
-  - 'tests/**'
-  - 'examples/**'
-  - 'scripts/**'
-  - 'pyproject.toml'
-  - 'uv.lock'
-  - 'Cargo.toml'
-  - 'Cargo.lock'
-  - 'crates/**'
-  - '.github/actions/python/quality/**'
-python_security:
-  - 'src/**'
-  - 'tests/**'
-  - 'examples/**'
-  - 'scripts/**'
-  - 'pyproject.toml'
-  - 'uv.lock'
-  - '.github/actions/python/security/**'
-python_tests:
-  - 'src/**'
-  - 'tests/**'
-  - 'examples/**'
-  - 'scripts/**'
-  - 'pyproject.toml'
-  - 'uv.lock'
-  - 'Cargo.toml'
-  - 'Cargo.lock'
-  - 'crates/**'
-  - '.github/actions/python/tests/**'
-python_build:
-  - 'src/**'
-  - 'crates/**'
-  - 'Cargo.toml'
-  - 'Cargo.lock'
-  - 'pyproject.toml'
-  - 'uv.lock'
-  - '.github/actions/python/build/**'
+  - 'examples/**/*.md'
+  - "*.md"
+  - "zensical.toml"
+examples_changes:
+  - "examples/**"
+scripts_changes:
+  - "scripts/**/*.py"
+src_changes:
+  - "src/**"
+  - "crates/**"
+  - "Cargo.toml"
+  - "Cargo.lock"
+tests_changes:
+  - "tests/**/*.py"
+oci_changes:
+  - '.devcontainer/**'
+  - "Dockerfile"
+  - "docker-compose.yml"
+  - "cst.yaml"
+project_changes:
+  - "**/*.md"
+  - "**/*.toml"
+  - "**/*.txt"
+  - "**/*.yaml"
+  - "**/*.yml"
+  - ".gitignore"
+  - ".yamllint"
 rust_quality:
   - 'crates/**'
   - 'Cargo.toml'
@@ -88,83 +67,3 @@ rust_tests:
   - 'pyproject.toml'
   - 'uv.lock'
   - '.github/actions/rust/tests/**'
-rust_build:
-  - 'crates/**'
-  - 'Cargo.toml'
-  - 'Cargo.lock'
-  - 'pyproject.toml'
-  - 'uv.lock'
-  - '.github/actions/rust/build/**'
-oci_quality:
-  - 'Dockerfile'
-  - 'docker-compose.yml'
-  - 'cst.yaml'
-  - 'pyproject.toml'
-  - 'uv.lock'
-  - '.github/**'
-oci_security:
-  - 'Dockerfile'
-  - 'docker-compose.yml'
-  - 'cst.yaml'
-  - 'src/**'
-  - 'crates/**'
-  - 'Cargo.toml'
-  - 'Cargo.lock'
-  - 'pyproject.toml'
-  - 'uv.lock'
-  - '.github/**'
-oci_tests:
-  - 'Dockerfile'
-  - 'docker-compose.yml'
-  - 'cst.yaml'
-  - 'src/**'
-  - 'crates/**'
-  - 'Cargo.toml'
-  - 'Cargo.lock'
-  - 'pyproject.toml'
-  - 'uv.lock'
-  - '.github/**'
-oci_build:
-  - 'Dockerfile'
-  - 'docker-compose.yml'
-  - 'cst.yaml'
-  - 'src/**'
-  - 'crates/**'
-  - 'Cargo.toml'
-  - 'Cargo.lock'
-  - 'pyproject.toml'
-  - 'uv.lock'
-  - '.github/**'
-project_quality:
-  - '**/*.md'
-  - '**/*.yaml'
-  - '**/*.yml'
-  - '**/*.toml'
-  - 'crates/**'
-  - 'docs/**'
-  - 'examples/**'
-  - 'scripts/**'
-  - 'src/**'
-  - 'tests/**'
-  - '.github/actions/project/quality/**'
-project_security:
-  - '**'
-project_tests:
-  - '**/*.md'
-  - 'crates/**'
-  - 'docs/**'
-  - 'examples/**'
-  - 'scripts/**'
-  - 'src/**'
-  - 'tests/**'
-  - 'pyproject.toml'
-  - 'uv.lock'
-  - '.github/actions/project/tests/**'
-project_docs:
-  - 'docs/**'
-  - 'zensical.toml'
-  - 'pyproject.toml'
-  - 'uv.lock'
-  - 'src/**'
-  - 'crates/**'
-  - '.github/actions/project/docs/**'

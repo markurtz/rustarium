@@ -13,109 +13,91 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 name: "Rust Tests"
-description: "Runs cargo tests with optional llvm-cov coverage reporting"
+description: "Runs rust unit, integration, and e2e tests as separate steps with output coverage\
+  \ reporting"
 inputs:
-  test-level:
-    description: "Test level: unit, integration, e2e, or all"
+  python-version:
+    description: "Python version to run checks against"
+    required: true
+  test-type:
+    description: "Type of tests to run: functional or e2e"
     required: false
-    default: "all"
+    default: "functional"
   test-category:
     description: "Test category: smoke, sanity, regression, or all (matches test name substring)"
     required: false
     default: "all"
-  generate-coverage:
-    description: "Generate test coverage report"
-    required: false
-    default: "false"
-  extra-args:
-    description: "Extra arguments to pass to Cargo"
-    required: false
-    default: ""
-  python-version:
-    description: "Python version to set up"
-    required: false
-    default: "3.10"
   force-run:
     description: "Always run even if no changes are detected"
     required: false
     default: "false"
+outputs:
+  coverage-reports:
+    description: "Paths to the generated coverage report(s)"
+    value: ${{ steps.func-tests.outputs.coverage-reports || steps.e2e-tests.outputs.coverage-reports || '' }}
 runs:
   using: "composite"
   steps:
     - name: Detect changes
+      if: inputs.force-run != 'true'
       uses: dorny/paths-filter@d1c1ffe0248fe513906c8e24db8ea791d46f8590  # v3.0.3
       id: filter
       with:
         filters: .github/paths-filter.yml
+    - name: Evaluate changes
+      id: check
+      shell: bash
+      env:
+        FORCE_RUN: ${{ inputs.force-run }}
+        GITHUB_CHANGES: ${{ steps.filter.outputs.github_changes }}
+        RUST_TESTS: ${{ steps.filter.outputs.rust_tests }}
+        PYPROJECT_CHANGES: ${{ steps.filter.outputs.pyproject_changes }}
+      run: |
+        if [[ "$FORCE_RUN" == "true" || \
+              "$GITHUB_CHANGES" == "true" || \
+              "$RUST_TESTS" == "true" || \
+              "$PYPROJECT_CHANGES" == "true" ]]; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=false" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Evaluate test arguments
+      id: args
+      if: steps.check.outputs.run == 'true'
+      shell: bash
+      env:
+        TEST_CATEGORY: ${{ inputs.test-category }}
+      run: |-
+        if [ "$TEST_CATEGORY" != "all" ] && [ -n "$TEST_CATEGORY" ]; then
+          echo "args=-- $TEST_CATEGORY" >> "$GITHUB_OUTPUT"
+        else
+          echo "args=" >> "$GITHUB_OUTPUT"
+        fi
     - name: Set up Rust Environment
-      if: steps.filter.outputs.rust_tests == 'true' || inputs.force-run == 'true'
+      if: steps.check.outputs.run == 'true'
       uses: ./.github/actions/utility/setup-rust
       with:
         python-version: ${{ inputs.python-version }}
     - name: Install cargo-llvm-cov
-      if: (steps.filter.outputs.rust_tests == 'true' || inputs.force-run == 'true') && inputs.generate-coverage
-        == 'true'
+      if: steps.check.outputs.run == 'true'
       uses: taiki-e/install-action@d9be7d8cda89035c9c843f78bd44d4f72d8403d4  # v2.79.7
       with:
         tool: cargo-llvm-cov
-    - name: Run Rust Tests
-      if: steps.filter.outputs.rust_tests == 'true' || inputs.force-run == 'true'
+    - name: Run Rust Functional Tests
+      id: func-tests
+      if: steps.check.outputs.run == 'true' && inputs.test-type == 'functional'
       shell: bash
       run: |-
-        LEVEL="${{ inputs.test-level }}"
-        CATEGORY="${{ inputs.test-category }}"
-        COV="${{ inputs.generate-coverage }}"
-        EXTRA="${{ inputs.extra-args }}"
-
-        # If a category is specified, use it as a test name filter for cargo test
-        ARGS="$EXTRA"
-        if [ "$CATEGORY" != "all" ] && [ -n "$CATEGORY" ]; then
-          ARGS="-- $CATEGORY $EXTRA"
-        fi
-        run_unit() {
-          echo "[INFO] Running Rust unit tests..."
-          if [ "$COV" = "true" ]; then
-            hatch run rust:tests-unit-cov $ARGS
-          else
-            hatch run rust:tests-unit $ARGS
-          fi
-        }
-        run_int() {
-          echo "[INFO] Running Rust integration tests..."
-          if [ "$COV" = "true" ]; then
-            hatch run rust:tests-int-cov $ARGS
-          else
-            hatch run rust:tests-int $ARGS
-          fi
-        }
-        run_e2e() {
-          echo "[INFO] Running Rust E2E tests..."
-          if [ "$COV" = "true" ]; then
-            hatch run rust:tests-e2e-cov $ARGS
-          else
-            hatch run rust:tests-e2e $ARGS
-          fi
-        }
-        case "$LEVEL" in
-          unit)
-            run_unit
-            ;;
-          integration)
-            run_int
-            ;;
-          e2e)
-            run_e2e
-            ;;
-          all)
-            echo "[INFO] Running all Rust tests..."
-            if [ "$COV" = "true" ]; then
-              hatch run rust:tests-func-cov $ARGS
-            else
-              hatch run rust:tests-func $ARGS
-            fi
-            ;;
-          *)
-            echo "Unknown test level: $LEVEL"
-            exit 1
-            ;;
-        esac
+        hatch run rust:tests-func-cov ${{ steps.args.outputs.args }}
+        {
+          echo "coverage-reports<<EOF"
+          echo "coverage/rust/coverage_tests-func.md"
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+    - name: Run Rust E2E Tests
+      id: e2e-tests
+      if: steps.check.outputs.run == 'true' && inputs.test-type == 'e2e'
+      shell: bash
+      run: |-
+        hatch run rust:tests-e2e-cov ${{ steps.args.outputs.args }}
+        echo "coverage-reports=coverage/rust/coverage_tests-e2e.md" >> "$GITHUB_OUTPUT"

@@ -1,4 +1,3 @@
----
 # Copyright 2026 markurtz
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -12,13 +11,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-name: "Rust Publish"
-description: "Placeholder action (Rust bindings are published inside python wheels)"
-runs:
-  using: "composite"
-  steps:
-    - name: Rust Publish Info
-      shell: bash
-      run: |-
-        echo "[INFO] Rust bindings publication is managed via the python package wheel distribution."
-        echo "[INFO] See python/publish action for publishing to PyPI."
+#
+# Unless otherwise noted, all files in this directory and its subdirectories
+# are licensed under the Apache License, Version 2.0.
+
+"""Tests package."""

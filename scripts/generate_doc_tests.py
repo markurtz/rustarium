@@ -1,17 +1,3 @@
-# Copyright 2026 markurtz
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-
 """
 Extract and generate test files from markdown documents.
 
@@ -93,7 +79,6 @@ def _find_markdown_files(targets: list[str]) -> list[Path]:
 
 @app.callback(invoke_without_command=True)
 def run_generate_doc_tests(
-    ctx: typer.Context,  # noqa: ARG001
     targets_and_options: Annotated[
         list[str] | None,
         typer.Argument(
@@ -110,7 +95,6 @@ def run_generate_doc_tests(
         >>> runner = CliRunner()
         >>> result = runner.invoke(app, ["docs/"])
 
-    :param ctx: CLI execution context.
     :param targets_and_options: Target paths or extra phmdoctest arguments.
     :return: None.
     """

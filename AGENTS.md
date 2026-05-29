@@ -1,61 +1,132 @@
+<!--
+Copyright 2026 markurtz
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
 # AGENTS.md — AI Agent & Coding Assistant Guide
 
-> **This file provides repository-specific instructions to AI coding agents** (e.g., OpenAI Codex, GitHub Copilot, Gemini, Claude, Cursor).
-> Human contributors should refer to [DEVELOPING.md](DEVELOPING.md).
+This file provides repository-specific context, setup instructions, executable commands, and security boundaries for AI coding assistants.
 
-## Project Context
+## System Overview
 
-**`rustarium`** A high-performance, telemetrized process orchestrator and sandbox for Python and WASM, forged in Rust.
-**Primary language:** `Python 3.10+`\
-**Package manager:** `Hatch`
+`rustarium` is a high-performance, telemetrized process orchestrator and sandbox for Python and WASM, forged in Rust.
 
-## Critical Constraints
+- **Primary Languages:** Python 3.10+ / Rust
+- **Configuration & Build Backend:** Hatch (with Maturin backend for native Rust extension compilation)
+- **Key Dependencies:** PyO3, Loguru, Pydantic / Pydantic-Settings v2, Typer, Opentelemetry
 
-> [!CAUTION]
-> 1. **Never commit secrets.** Do not add API keys, tokens, or credentials anywhere.
-> 1. **Do not modify `LICENSE` or `NOTICE`.** These are legally binding.
-> 1. **Do not modify workflow trigger conditions** without human review.
-> 1. **All new source files must include the Apache 2.0 copyright header.**
-> 1. **Use `{{double_braces}}` for template placeholders.** Never hard-code them.
+## Core Directories & Architecture
 
-## Repository Layout
+- `src/rustarium/`: Python interface and orchestrator client.
+  - `__main__.py`: CLI entrypoint (subcommands: `diagnose`, `setup`).
+  - `settings.py`: Pydantic settings schema for project options.
+  - `client.py`: Process client wrapper.
+  - `logging.py`: Loguru logging and telemetry hooks.
+- `crates/rustarium-core/`: Core Rust library compiling PyO3 bindings (`rustarium._rust`).
+  - `src/lib.rs`: Rust module bindings and PyO3 setup.
+  - `src/sum.rs`: Sandboxed computation functions.
+- `tests/`: Organized into `python/unit/` (isolated logic), `python/integration/` (subsystem interactions), and `e2e/` (orchestrator black-box integration).
+- `docs/`: MkDocs Material documentation source using Zensical.
+- `.github/workflows/`: CI/CD workflows.
 
-- `.github/workflows/`: CI/CD pipelines. Files prefixed with `_` are reusable templates.
-- `docs/`: Zensical documentation source.
-- `src/`: Primary application source code.
-- `tests/`: Organized into `python/unit/`, `python/integration/`, and `e2e/`.
+## Environment & Developer Workflows
 
-## Executable Commands
+This project is configured to run using Hatch environments. Use the local `.venv` for all executions as instructed by the user.
 
-- **Formatting:** `hatch run all:format` (or `hatch run python:format`, `hatch run rust:format`, `hatch run project:format`, `hatch run oci:format`)
-- **Linting:** `hatch run all:lint` (cascades to all environments) or individual checks (e.g., `hatch run python:lint`, `hatch run project:lint`)
-- **Type Checking:** `hatch run all:types` (cascades to python/rust check targets) or environment-specific
-- **Testing:** `hatch run all:tests` (runs python + rust unit/integration and project e2e), `hatch run python:tests` (with optional `-cov` suffix)
-- **Security Audits:** `hatch run all:security` or environment-specific (e.g., `hatch run python:security`)
-- **Docs:** `hatch run project:docs-serve` (local dev server) / `hatch run project:docs` (static build using Zensical)
-- **Build:** `hatch build` (Maturin Python package build) or `hatch run all:build` (builds python, OCI, docs)
+### 1. Setup & Bootstrapping
 
-## Code Style & Patterns
+Activate the environment and initialize Hatch:
 
-- **No magic strings or numbers** — define constants.
-- **Prefer explicit over implicit.**
-- **One responsibility per module.**
-- Every public function, class, and module must have a docstring.
-- Follow [Conventional Commits](https://www.conventionalcommits.org/).
+```bash
+# Set up/update dependencies via Hatch inside virtualenv wrapper
+.venv/bin/hatch env create
+```
 
-## GitHub Actions Workflows
+### 2. Testing Pipeline
 
-- **Reusable Templates (`_*.yml`):** Never trigger directly. Ensure changes are backward-compatible.
-- **Lifecycle:**
-  - `development.yml`: PR open/sync (unit + smoke)
-  - `main.yml`: Push to `main` (unit + integration + sanity)
-  - `nightly.yml`, `weekly.yml`, `release.yml`: Standard scheduled/release flows.
+Tests are tiered across languages. Run targeted tests or full suite:
 
-## Documentation
+```bash
+# Run all Python functional tests (unit + integration)
+.venv/bin/hatch run python:tests-func
 
-- **`docs/`** and **`zensical.toml`** control the site.
-- Use `{{placeholder}}` variables for templated fields (e.g., `rustarium`, `markurtz`).
+# Run Python unit tests only
+.venv/bin/hatch run python:tests-unit
 
-## Agent Notes
+# Run Python integration tests only
+.venv/bin/hatch run python:tests-int
 
-_Add notes here when updating instructions for AI agents._
+# Run Rust unit and integration tests
+.venv/bin/hatch run rust:tests
+
+# Run OCI Container Structure Tests (CST)
+.venv/bin/hatch run oci:tests
+
+# Run E2E tests (builds dist wheel and installs it first)
+.venv/bin/hatch run project:tests-e2e
+
+# Run all tests with coverage reports
+.venv/bin/hatch run tests-cov
+```
+
+### 3. Code Quality, Formatting & Types
+
+Run formatting and quality gates before committing:
+
+```bash
+# Auto-format Python, Rust, and project configuration files
+.venv/bin/hatch run python:format
+.venv/bin/hatch run rust:format
+.venv/bin/hatch run project:format
+
+# Run lint checks (Ruff, Clippy, mdformat, yamlfix, taplo)
+.venv/bin/hatch run python:lint
+.venv/bin/hatch run rust:lint
+.venv/bin/hatch run project:lint
+
+# Run static type checks (Mypy via Ty for Python, cargo check for Rust)
+.venv/bin/hatch run python:types
+.venv/bin/hatch run rust:types
+```
+
+### 4. Documentation & Packaging
+
+```bash
+# Build and serve docs locally (http://127.0.0.1:8000)
+.venv/bin/hatch run project:docs-serve
+
+# Build package distributions (sdist and wheel compiling Rust bindings)
+.venv/bin/hatch build
+```
+
+## Security & Behavior Boundaries
+
+To maintain project integrity and security, agents must strictly adhere to the following rules:
+
+### 1. Secrets & Credentials
+
+- **Never commit secrets:** Never add API keys, tokens, or credentials anywhere.
+- Run security audits using: `.venv/bin/hatch run project:security`.
+
+### 2. Critical Files & CI Guardrails
+
+- **Do not modify `LICENSE` or `NOTICE`.**
+- **Do not modify GitHub Actions workflow triggers or steps** (in `.github/`) without explicit human review.
+- **Apache 2.0 copyright header:** Every new source file (Python or Rust) must begin with the standard Apache 2.0 copyright and license notice.
+
+### 3. Execution Constraints
+
+- Always use tools installed in the `.venv` (e.g. `.venv/bin/hatch`, `.venv/bin/pytest`).
+- Avoid global packages or running unverified external binaries.
+- Do not add new external dependencies to `pyproject.toml` without verifying compatibility with Python 3.10+.

@@ -1,11 +1,25 @@
+# Copyright 2026 markurtz
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 [build-system]
-requires = ["maturin>=1.5,<2.0"]
-build-backend = "maturin"
+requires = ["gitversioned[maturin]>=0.1.0", "maturin>=1.5,<2.0"]
+build-backend = "gitversioned.plugins.maturin_plugin"
 
 [project]
 name = "rustarium"
 dynamic = ["version"]
-description = "A high-performance, telemetrized process orchestrator and sandbox for Python, forged in Rust."
+description = "A high-performance, telemetrized process orchestrator and sandbox for Python and WASM, forged in Rust."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -19,10 +33,14 @@ classifiers = [
   "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-  "loguru>=0.7.0",
-  "pydantic>=2.0.0",
-  "pydantic-settings>=2.0.0",
-  "typer>=0.12.0",
+  "loguru~=0.7",
+  "packaging>=26.0",
+  "pydantic~=2.0",
+  "pydantic-settings~=2.0",
+  "setuptools>=64.0.0",
+  "tomli~=2.0; python_version < '3.11'",
+  "tstr>=0.4.1",
+  "typer>=0.12",
 ]
 
 [project.optional-dependencies]
@@ -30,11 +48,11 @@ opentelemetry = ["opentelemetry-api>=1.0.0", "opentelemetry-sdk>=1.0.0"]
 
 [dependency-groups]
 test = [
-  "pytest>=9.0,<10",
-  "pytest-asyncio>=1.3,<2",
-  "pytest-cov>=7.1,<8",
-  "pytest-mock>=3.15,<4",
-  "respx>=0.23,<1",
+  "pytest>=9.0.3,<10",
+  "pytest-asyncio>=1.4.0,<2",
+  "pytest-cov>=7.1.0,<8",
+  "pytest-mock>=3.15.1,<4",
+  "respx>=0.23.1,<1",
   "pytest-xdist>=3.5,<4",
 ]
 lint = [
@@ -56,6 +74,9 @@ docs = [
   "mkdocs-gen-files>=0.5.0",
   "mkdocstrings>=0.24.0",
   "mkdocstrings-python>=1.9.0",
+  # Temporary bridge: Zensical compatible fork of mike.
+  # Update to Zensical native versioning once stabilized.
+  "mike @ git+https://github.com/squidfunk/mike.git",
 ]
 security = [
   "detect-secrets>=1.5,<2",
@@ -63,7 +84,7 @@ security = [
   "semgrep>=1.73,<2",
   "pip-audit>=2.7,<3",
 ]
-environment = ["hatch>=1.12.0"]
+environment = ["hatch>=1.12.0", "gitversioned>=0.2.0"]
 dev = [
   { include-group = "test" },
   { include-group = "lint" },
@@ -81,6 +102,11 @@ Repository = "https://github.com/markurtz/rustarium.git"
 Issues = "https://github.com/markurtz/rustarium/issues"
 Documentation = "https://markurtz.github.io/rustarium/"
 
+
+# ==============================================================================
+# Maturin Crate Configurations
+# ==============================================================================
+
 [tool.maturin]
 features = ["pyo3/extension-module"]
 manifest-path = "crates/rustarium-core/Cargo.toml"
@@ -88,12 +114,31 @@ module-name = "rustarium._rust"
 python-source = "src"
 include = ["src/rustarium/version.py"]
 
+
+# ==============================================================================
+# Versioning
+# ==============================================================================
+
 [tool.gitversioned]
+output = "src/rustarium/version.py"
 source_type = ["tag"]
+format_dev = "dev{ref.total_commits}+{ref.short_sha}"
+format_pre = "a{ref.timestamp:%Y%m%d}"
+output_strategies = { type = "regex", pattern = '(?m)^__version__\s*=\s*"(?P<version>[^"]+)"' }
 
 [tool.gitversioned.auto_increment]
 pre = "minor"
 dev = "patch"
+
+[tool.gitversioned.overrides.cargo]
+output = "Cargo.toml"
+version_standard = "semver2"
+output_strategies = { type = "regex", pattern = '''(?ms)^\[workspace\.package\].*?^(\s*version\s*=\s*)(["'])(?P<version>[^"']+)\2''' }
+
+[tool.gitversioned.overrides.docker]
+output = "Dockerfile"
+output_strategies = { type = "regex", pattern = '''(?m)^(\s*ARG\s+VERSION\s*=\s*)(?P<version>[^\s\n]+)''' }
+
 
 # ==============================================================================
 # Hatch Environment Configurations
@@ -103,13 +148,16 @@ dev = "patch"
 dependency-groups = ["dev"]
 
 [tool.hatch.envs.default.env-vars]
+COVERAGE_CORE = "pytrace"
+GITVERSIONED__LOGGING__LEVEL = "ERROR"
+PYTHONPATH = "."
 PYTHON_TARGETS = "docs examples scripts src tests"
 RUST_MANIFEST = "crates/rustarium-core/Cargo.toml"
 OCI_IMAGE = "rustarium:latest"
 MDFORMAT_TARGETS = ".devcontainer/ .github/ crates/ docs/*.md docs/community/ docs/examples/ docs/getting-started/ docs/guides/ examples/ scripts/ src/ tests/ *.md"
 YAML_TARGETS = ".devcontainer/ .github/ crates/ docs/ examples/ scripts/ src/ tests/ *.yml *.yaml"
 TOML_TARGETS = ".devcontainer/ .github/ crates/ docs/ examples/ scripts/ src/ tests/ *.toml"
-PYTHON_SRC = "src"
+PYTHON_SRC = "rustarium"
 PYTHON_UNIT_TESTS = "tests/python/unit"
 PYTHON_INT_TESTS = "tests/python/integration"
 PYTHON_COV_DIR = "coverage/python"
@@ -123,6 +171,7 @@ GENERATE_DOC_TESTS_SCRIPT = "scripts/generate_doc_tests.py"
 
 [tool.hatch.envs.all]
 template = "default"
+builder = true
 
 [tool.hatch.envs.all.scripts]
 lint = [
@@ -150,10 +199,10 @@ security = [
   "hatch run project:security {args}",
 ]
 quality = [
-  "hatch run all:format {args}",
-  "hatch run all:lint {args}",
-  "hatch run all:types {args}",
-  "hatch run all:security {args}",
+  "hatch run python:quality {args}",
+  "hatch run rust:quality {args}",
+  "hatch run oci:quality {args}",
+  "hatch run project:quality {args}",
 ]
 build = [
   "hatch build {args}",
@@ -226,6 +275,7 @@ docs-serve = ["hatch run docs {args}", "hatch run project:docs-serve {args}"]
 # ==============================================================================
 [tool.hatch.envs.python]
 template = "default"
+builder = true
 
 [tool.hatch.envs.python.scripts]
 lint = [
@@ -242,34 +292,40 @@ security = [
   "pip-audit {args}",
   "ruff check --select S {args:{env:PYTHON_TARGETS}}",
 ]
-tests-func = "pytest {args:{env:PYTHON_UNIT_TESTS} {env:PYTHON_INT_TESTS}}"
+quality = [
+  "hatch run python:format {args}",
+  "hatch run python:lint {args}",
+  "hatch run python:types {args}",
+  "hatch run python:security {args}",
+]
+tests-func = "python -m pytest {env:PYTHON_UNIT_TESTS} {env:PYTHON_INT_TESTS} {args}"
 tests-func-cov = [
   "python -c \"import pathlib; pathlib.Path('{env:PYTHON_COV_DIR}').mkdir(parents=True, exist_ok=True)\"",
-  "pytest --cov={env:PYTHON_SRC} --cov-context=test --cov-report=term --cov-report=markdown:{env:PYTHON_COV_DIR}/coverage_tests-func.md {args:{env:PYTHON_UNIT_TESTS} {env:PYTHON_INT_TESTS}}",
+  "python -m pytest --cov={env:PYTHON_SRC} --cov-context=test --cov-report=term --cov-report=markdown:{env:PYTHON_COV_DIR}/coverage_tests-func.md {env:PYTHON_UNIT_TESTS} {env:PYTHON_INT_TESTS} {args}",
   "coverage report --contexts=\".*tests/python/unit/.*|^$\" --format=markdown > {env:PYTHON_COV_DIR}/coverage_tests-unit.md",
   "coverage report --contexts=\".*tests/python/integration/.*|^$\" --format=markdown > {env:PYTHON_COV_DIR}/coverage_tests-int.md",
   "python -c \"import pathlib; [p.write_text('\\n'.join(line for line in p.read_text().splitlines() if not line.startswith('Combined'))) for p in (pathlib.Path('{env:PYTHON_COV_DIR}/coverage_tests-unit.md'), pathlib.Path('{env:PYTHON_COV_DIR}/coverage_tests-int.md')) if p.exists()]\"",
 ]
-tests-unit = "pytest {args:{env:PYTHON_UNIT_TESTS}}"
+tests-unit = "python -m pytest {env:PYTHON_UNIT_TESTS} {args}"
 tests-unit-cov = [
   "python -c \"import pathlib; pathlib.Path('{env:PYTHON_COV_DIR}').mkdir(parents=True, exist_ok=True)\"",
-  "pytest --cov={env:PYTHON_SRC} --cov-report=term --cov-report=markdown:{env:PYTHON_COV_DIR}/coverage_tests-unit.md {args:{env:PYTHON_UNIT_TESTS}}",
+  "python -m pytest --cov={env:PYTHON_SRC} --cov-report=term --cov-report=markdown:{env:PYTHON_COV_DIR}/coverage_tests-unit.md {env:PYTHON_UNIT_TESTS} {args}",
 ]
-tests-int = "pytest {args:{env:PYTHON_INT_TESTS}}"
+tests-int = "python -m pytest {env:PYTHON_INT_TESTS} {args}"
 tests-int-cov = [
   "python -c \"import pathlib; pathlib.Path('{env:PYTHON_COV_DIR}').mkdir(parents=True, exist_ok=True)\"",
-  "pytest --cov={env:PYTHON_SRC} --cov-report=term --cov-report=markdown:{env:PYTHON_COV_DIR}/coverage_tests-int.md {args:{env:PYTHON_INT_TESTS}}",
+  "python -m pytest --cov={env:PYTHON_SRC} --cov-report=term --cov-report=markdown:{env:PYTHON_COV_DIR}/coverage_tests-int.md {env:PYTHON_INT_TESTS} {args}",
 ]
 tests-e2e = [
   "hatch build",
   "pip install --force-reinstall --no-deps --no-index --find-links=dist rustarium",
-  "pytest {args:{env:E2E_TESTS}}",
+  "python -m pytest {env:E2E_TESTS} {args}",
 ]
 tests-e2e-cov = [
   "python -c \"import pathlib; pathlib.Path('{env:PYTHON_COV_DIR}').mkdir(parents=True, exist_ok=True)\"",
   "hatch build",
   "pip install --force-reinstall --no-deps --no-index --find-links=dist rustarium",
-  "pytest --cov=rustarium --cov-report=term --cov-report=markdown:{env:PYTHON_COV_DIR}/coverage_tests-e2e.md {args:{env:E2E_TESTS}}",
+  "python -m pytest --cov=rustarium --cov-report=term --cov-report=markdown:{env:PYTHON_COV_DIR}/coverage_tests-e2e.md {env:E2E_TESTS} {args}",
 ]
 docs = [
   "python -c \"import pathlib; pathlib.Path('.docs').mkdir(exist_ok=True)\"",
@@ -295,6 +351,12 @@ format = [
 types = "cargo check --manifest-path {env:RUST_MANIFEST} --all-targets {args}"
 security = ["cargo bin cargo-audit {args}", "cargo bin cargo-deny check {args}"]
 install-tools = ["cargo install --locked cargo-run-bin"]
+quality = [
+  "hatch run rust:format {args}",
+  "hatch run rust:lint {args}",
+  "hatch run rust:types {args}",
+  "hatch run rust:security {args}",
+]
 tests-func = "cargo test --manifest-path {env:RUST_MANIFEST} --all-targets {args}"
 tests-func-cov = [
   "python -c \"import pathlib; pathlib.Path('{env:RUST_COV_DIR}').mkdir(parents=True, exist_ok=True)\"",
@@ -313,7 +375,7 @@ tests-int-cov = [
   "cargo llvm-cov --manifest-path {env:RUST_MANIFEST} --test '*' --json --output-path {env:RUST_COV_DIR}/coverage_tests-int.json {args}",
   "covgate check {env:RUST_COV_DIR}/coverage_tests-int.json --markdown-output {env:RUST_COV_DIR}/coverage_tests-int.md",
 ]
-tests-e2e = "echo '[INFO] No E2E tests are defined for the Rust environment'"
+tests-e2e = "echo '[INFO] No E2E tests are defined for the Rust environment' {args}"
 tests-e2e-cov = [
   "hatch run rust:tests-e2e {args}",
   "echo '[INFO] No coverage analysis is applicable for E2E tests in the Rust environment'",
@@ -340,6 +402,12 @@ security = [
   "python {env:RUN_OCI_SCRIPT} dockle {args}",
   "python {env:RUN_OCI_SCRIPT} trivy {args}",
 ]
+quality = [
+  "hatch run oci:format {args}",
+  "hatch run oci:lint {args}",
+  "hatch run oci:types {args}",
+  "hatch run oci:security {args}",
+]
 tests-func = [
   "hatch run oci:tests-unit {args}",
   "hatch run oci:tests-int {args}",
@@ -358,7 +426,7 @@ tests-int-cov = [
   "hatch run oci:tests-int {args}",
   "echo '[INFO] No coverage analysis is applicable for integration tests in the OCI environment'",
 ]
-tests-e2e = ["hatch run oci:build", "python {env:RUN_OCI_SCRIPT} cstest {args}"]
+tests-e2e = "python {env:RUN_OCI_SCRIPT} cstest {args}"
 tests-e2e-cov = [
   "hatch run oci:tests-e2e {args}",
   "echo '[INFO] No coverage analysis is applicable for E2E tests in the OCI environment'",
@@ -384,40 +452,58 @@ format = [
   "yamlfix {args:{env:YAML_TARGETS}}",
   "taplo fmt {args:{env:TOML_TARGETS}}",
 ]
-types = "echo '[INFO] Type checking is not applicable for the project environment'"
+types = "echo '[INFO] Type checking is not applicable for the project environment' {args}"
 security = [
   "detect-secrets scan --baseline {env:SECRETS_BASELINE} {args:.}",
   "python -m checkov.main --quiet {args:-d .}",
 ]
+quality = [
+  "hatch run project:format {args}",
+  "hatch run project:lint {args}",
+  "hatch run project:types {args}",
+  "hatch run project:security {args}",
+]
 security-update = ["detect-secrets scan {args:.} > {env:SECRETS_BASELINE}"]
-tests-func = ["hatch run project:tests-unit", "hatch run project:tests-int"]
+tests-func = [
+  "hatch run project:tests-unit {args}",
+  "hatch run project:tests-int {args}",
+]
 tests-func-cov = [
-  "hatch run project:tests-unit-cov",
-  "hatch run project:tests-int-cov",
+  "hatch run project:tests-unit-cov {args}",
+  "hatch run project:tests-int-cov {args}",
 ]
 tests-unit = "echo '[INFO] No unit tests are defined for the project environment'"
 tests-unit-cov = [
-  "hatch run project:tests-unit",
+  "hatch run project:tests-unit {args}",
   "echo '[INFO] No coverage analysis is applicable for unit tests in the project environment'",
 ]
 tests-int = [
   "python {env:GENERATE_DOC_TESTS_SCRIPT} {args:{env:PYTHON_TARGETS}}",
-  "hatch -e python run pytest {env:DOC_TESTS_PATH} {args}",
+  "python -m pytest {env:DOC_TESTS_PATH} {args}",
 ]
 tests-int-cov = [
-  "hatch run project:tests-int",
+  "hatch run project:tests-int {args}",
   "echo '[INFO] No coverage analysis is applicable for integration tests in the project environment'",
 ]
-tests-e2e = "python {env:CHECK_LINKS_SCRIPT} {args:{env:MDFORMAT_TARGETS}}"
+link-checks = "python {env:CHECK_LINKS_SCRIPT} {args:{env:MDFORMAT_TARGETS}}"
+link-checks-cov = [
+  "hatch run project:link-checks {args}",
+  "echo '[INFO] No coverage analysis is applicable for link checks in the project environment'",
+]
+tests-e2e = ["python -m pytest --import-mode=importlib examples {args}"]
 tests-e2e-cov = [
-  "hatch run project:tests-e2e",
+  "hatch run project:tests-e2e {args}",
   "echo '[INFO] No coverage analysis is applicable for E2E tests in the project environment'",
 ]
 docs = [
+  "python docs/scripts/gen_ref_pages.py generate",
   "python -m zensical {args:build}",
   "python -c \"import shutil, pathlib; src = pathlib.Path('.docs/rust_api/doc'); dst = pathlib.Path('site/reference/rust_api'); dst.mkdir(parents=True, exist_ok=True); [shutil.copytree(p, dst / p.name, dirs_exist_ok=True) if p.is_dir() else shutil.copy2(p, dst / p.name) for p in src.glob('*')] if src.exists() else None\"",
 ]
-docs-serve = ["python -m zensical serve"]
+docs-serve = [
+  "python docs/scripts/gen_ref_pages.py generate",
+  "python -m zensical serve {args}",
+]
 
 
 [tool.ty.src]
@@ -525,6 +611,9 @@ select = [
 "examples/**/*.py" = [
   "T201",   # allow print in examples
   "INP001", # allow implicit namespace packages
+  "S603",   # allow subprocess check with untrusted input
+  "S607",   # allow starting a process with a partial executable path
+  "S101",   # allow asserts in tests/examples
 ]
 "scripts/**/*.py" = [
   "T201",    # allow print in scripts
@@ -545,6 +634,7 @@ known-first-party = ["rustarium", "tests"]
 [tool.pytest.ini_options]
 addopts = "-s -vvv --cache-clear"
 asyncio_mode = "auto"
+log_level = "WARNING"
 markers = [
   "smoke: quick tests to check basic functionality",
   "sanity: detailed tests to ensure major functions work correctly",

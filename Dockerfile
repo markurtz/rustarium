@@ -42,7 +42,7 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --de
 # hadolint ignore=DL3013
 RUN pip install --no-cache-dir uv hatch maturin gitversioned
 
-ARG VERSION=0.1.0
+ARG VERSION=0.0.1.dev3+68da829
 
 # Copy package manifests (utilizing optional copy for Cargo files to be robust)
 COPY pyproject.toml README.md LICENSE NOTICE ./
@@ -67,7 +67,7 @@ FROM python:3.10-slim-bookworm
 # Define standard OCI build parameters
 ARG BUILD_DATE
 ARG GIT_SHA
-ARG VERSION=0.1.0
+ARG VERSION=0.0.1.dev3+68da829
 
 # OCI Metadata Labels
 LABEL org.opencontainers.image.created=$BUILD_DATE \

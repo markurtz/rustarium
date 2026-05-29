@@ -42,3 +42,27 @@ commandTests:
       - "--version"
     expectedOutput:
       - "rustarium v.*"
+  - name: "Verify rustarium CLI binary is available and prints version"
+    command: "rustarium"
+    args:
+      - "--version"
+    expectedOutput:
+      - "rustarium v.*"
+  - name: "Verify rustarium CLI binary help command works"
+    command: "rustarium"
+    args:
+      - "--help"
+    expectedOutput:
+      - "Usage: rustarium.*"
+      - "diagnose"
+      - "setup"
+  - name: "Verify rustarium module help command works"
+    command: "python"
+    args:
+      - "-m"
+      - "rustarium"
+      - "--help"
+    expectedOutput:
+      - "Usage: python -m rustarium.*"
+      - "diagnose"
+      - "setup"

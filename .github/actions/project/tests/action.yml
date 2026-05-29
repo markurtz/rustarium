@@ -13,24 +13,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 name: "Project Tests"
-description: "Runs project tests (markdown link check, phmdoctest) or end-to-end (e2e) tests"
+description: "Runs project integration (doc) tests, E2E (examples) tests, and link checks"
 inputs:
-  test-level:
-    description: "Test level: unit, integration, e2e, or all"
-    required: false
-    default: "all"
-  test-category:
-    description: "Test category: smoke, sanity, regression, or all (applies to doc tests)"
-    required: false
-    default: "all"
-  extra-args:
-    description: "Extra arguments to pass to the tests"
-    required: false
-    default: ""
   python-version:
     description: "Python version to set up"
+    required: true
+  test-type:
+    description: "Type of tests to run: functional, e2e, or link-checks"
     required: false
-    default: "3.10"
+    default: "functional"
   force-run:
     description: "Always run even if no changes are detected"
     required: false
@@ -39,56 +30,48 @@ runs:
   using: "composite"
   steps:
     - name: Detect changes
+      if: inputs.force-run != 'true'
       uses: dorny/paths-filter@d1c1ffe0248fe513906c8e24db8ea791d46f8590  # v3.0.3
       id: filter
       with:
         filters: .github/paths-filter.yml
+    - name: Evaluate changes
+      id: check
+      shell: bash
+      env:
+        FORCE_RUN: ${{ inputs.force-run }}
+        GITHUB_CHANGES: ${{ steps.filter.outputs.github_changes }}
+        PYPROJECT_CHANGES: ${{ steps.filter.outputs.pyproject_changes }}
+        PROJECT_CHANGES: ${{ steps.filter.outputs.project_changes }}
+      run: |
+        if [[ "$FORCE_RUN" == "true" || \
+              "$GITHUB_CHANGES" == "true" || \
+              "$PYPROJECT_CHANGES" == "true" || \
+              "$PROJECT_CHANGES" == "true" ]]; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=false" >> "$GITHUB_OUTPUT"
+        fi
     - name: Set up Python & Hatch
-      if: steps.filter.outputs.project_tests == 'true' || inputs.force-run == 'true'
+      if: steps.check.outputs.run == 'true'
       uses: ./.github/actions/utility/setup-python
       with:
         python-version: ${{ inputs.python-version }}
-    - name: Run Project Tests
-      if: steps.filter.outputs.project_tests == 'true' || inputs.force-run == 'true'
+    - name: Run Project Functional Tests
+      if: steps.check.outputs.run == 'true' && inputs.test-type == 'functional'
       shell: bash
       run: |-
-        LEVEL="${{ inputs.test-level }}"
-        CATEGORY="${{ inputs.test-category }}"
-        EXTRA="${{ inputs.extra-args }}"
-        ARGS="$EXTRA"
-        if [ "$CATEGORY" != "all" ] && [ -n "$CATEGORY" ]; then
-          ARGS="-m $CATEGORY $EXTRA"
-        fi
-        run_unit() {
-          echo "[INFO] No unit tests are defined for the project environment."
-        }
-        run_int() {
-          echo "[INFO] Running Project integration tests (doc tests)..."
-          # Bypasses direct pyproject.toml arguments collision
-          hatch run -e project python scripts/generate_doc_tests.py
-          hatch run -e python pytest .tests/docs $ARGS
-        }
-        run_e2e() {
-          echo "[INFO] Running Project E2E tests (link checking)..."
-          hatch run project:tests-e2e $EXTRA
-        }
-        case "$LEVEL" in
-          unit)
-            run_unit
-            ;;
-          integration)
-            run_int
-            ;;
-          e2e)
-            run_e2e
-            ;;
-          all)
-            run_unit
-            run_int
-            run_e2e
-            ;;
-          *)
-            echo "Unknown test level: $LEVEL"
-            exit 1
-            ;;
-        esac
+        echo "[INFO] Running Project integration tests (doc tests)..."
+        hatch run project:tests-func
+    - name: Run Project E2E Tests
+      if: steps.check.outputs.run == 'true' && inputs.test-type == 'e2e'
+      shell: bash
+      run: |-
+        echo "[INFO] Running Project E2E tests (examples)..."
+        hatch run project:tests-e2e
+    - name: Run Project Link Checks
+      if: steps.check.outputs.run == 'true' && inputs.test-type == 'link-checks'
+      shell: bash
+      run: |-
+        echo "[INFO] Running Project Link Checks..."
+        hatch run project:link-checks

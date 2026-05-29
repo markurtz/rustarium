@@ -1,3 +1,17 @@
+# Copyright 2026 markurtz
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """
 Main entrypoint for the rustarium package.
 
@@ -13,7 +27,6 @@ from typing import Annotated
 import typer
 
 from rustarium.logging import LoggingSettings, configure_logger, logger
-from rustarium.settings import Settings
 from rustarium.version import __version__
 
 __all__ = ["main"]
@@ -24,21 +37,14 @@ app = typer.Typer(
 )
 
 
-def _version_callback(value: bool) -> None:
-    """Callback to display the current version."""
-    if value:
-        typer.echo(f"rustarium v{__version__}")
-        raise typer.Exit
-
-
 @app.callback(invoke_without_command=True)
-def _main_callback(
+def main_callback(
     ctx: typer.Context,
-    version: Annotated[  # noqa: ARG001
+    version: Annotated[
         bool | None,
         typer.Option(
             "--version",
-            callback=_version_callback,
+            "-v",
             is_eager=True,
             help="Show the application version and exit.",
         ),
@@ -48,6 +54,13 @@ def _main_callback(
     Global setup for the CLI application.
     Initializes application settings and logging.
     """
+    if version:
+        typer.echo(f"rustarium v{__version__}")
+        raise typer.Exit
+    if ctx.invoked_subcommand is None:
+        typer.echo(ctx.get_help())
+        raise typer.Exit
+
     configure_logger(
         LoggingSettings(
             enabled=True,
@@ -56,11 +69,6 @@ def _main_callback(
             filter=("rustarium", "__main__"),
         )
     )
-    settings = Settings()
-
-    if ctx.invoked_subcommand is None:
-        logger.info("Hello from rustarium v{}!", __version__)
-        logger.info("Settings: {}", settings)
 
 
 @app.command()

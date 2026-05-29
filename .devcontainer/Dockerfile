@@ -31,15 +31,17 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
 # Install hatch globally via uv
 RUN uv tool install hatch --to /usr/local/bin
 
-# Switch to vscode user to install Rust toolchain
-USER vscode
-ENV HOME=/home/vscode
-ENV PATH=$HOME/.cargo/bin:$PATH
+# Install Rust toolchain globally (migrated to standard pathways)
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH
 
-# Install Rust stable and cargo utilities
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
 
-# Ensure cargo-nextest, maturin, and other essentials can be installed simply
+# Ensure cargo-nextest, maturin, and other essentials are installed globally
 RUN cargo install maturin cargo-nextest
+
+# Ensure the cargo home directory is writable by vscode user
+RUN chmod -R a+w /usr/local/cargo
 
 ENV SHELL=/bin/bash

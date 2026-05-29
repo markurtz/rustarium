@@ -13,20 +13,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 name: "OCI Tests"
-description: "Runs container structure tests against the built image"
+description: "Runs OCI container structure tests (E2E) and no-op functional tests"
 inputs:
-  test-level:
-    description: "Test level: unit, integration, e2e, or all"
-    required: false
-    default: "all"
-  test-category:
-    description: "Test category (not applicable for container structure tests)"
-    required: false
-    default: "all"
   python-version:
-    description: "Python version to set up"
-    required: false
-    default: "3.10"
+    description: "Python version to set up for tooling"
+    required: true
+  image-tar:
+    description: "The path to a pre-built image tarball to load"
+    required: true
   force-run:
     description: "Always run even if no changes are detected"
     required: false
@@ -35,44 +29,48 @@ runs:
   using: "composite"
   steps:
     - name: Detect changes
+      if: inputs.force-run != 'true'
       uses: dorny/paths-filter@d1c1ffe0248fe513906c8e24db8ea791d46f8590  # v3.0.3
       id: filter
       with:
         filters: .github/paths-filter.yml
+    - name: Evaluate changes
+      id: check
+      shell: bash
+      env:
+        FORCE_RUN: ${{ inputs.force-run }}
+        GITHUB_CHANGES: ${{ steps.filter.outputs.github_changes }}
+        OCI_CHANGES: ${{ steps.filter.outputs.oci_changes }}
+        SRC_CHANGES: ${{ steps.filter.outputs.src_changes }}
+        PYPROJECT_CHANGES: ${{ steps.filter.outputs.pyproject_changes }}
+      run: |
+        if [[ "$FORCE_RUN" == "true" || \
+              "$GITHUB_CHANGES" == "true" || \
+              "$OCI_CHANGES" == "true" || \
+              "$SRC_CHANGES" == "true" || \
+              "$PYPROJECT_CHANGES" == "true" ]]; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=false" >> "$GITHUB_OUTPUT"
+        fi
     - name: Set up Python & Hatch
-      if: steps.filter.outputs.oci_tests == 'true' || inputs.force-run == 'true'
+      if: steps.check.outputs.run == 'true'
       uses: ./.github/actions/utility/setup-python
       with:
         python-version: ${{ inputs.python-version }}
-    - name: Install container-structure-test
-      if: steps.filter.outputs.oci_tests == 'true' || inputs.force-run == 'true'
+    - name: Set up OCI Tools
+      if: steps.check.outputs.run == 'true'
+      uses: ./.github/actions/utility/setup-oci
+    - name: Run OCI E2E Tests
+      if: steps.check.outputs.run == 'true'
       shell: bash
+      env:
+        IMAGE_TAR: ${{ inputs.image-tar }}
       run: |-
-        OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
-        ARCH="$(uname -m)"
-        if [ "$ARCH" = "x86_64" ]; then ARCH="amd64"; fi
-        if [ "$ARCH" = "aarch64" ] || [ "$ARCH" = "arm64" ]; then ARCH="arm64"; fi
-        curl -LO "https://github.com/GoogleContainerTools/container-structure-test/releases/download/v1.22.1/container-structure-test-${OS}-${ARCH}"
-        chmod +x "container-structure-test-${OS}-${ARCH}"
-        sudo mv "container-structure-test-${OS}-${ARCH}" /usr/local/bin/container-structure-test
-    - name: Run OCI Structure Tests
-      if: steps.filter.outputs.oci_tests == 'true' || inputs.force-run == 'true'
-      shell: bash
-      run: |-
-        LEVEL="${{ inputs.test-level }}"
-        if [ "$LEVEL" = "e2e" ] || [ "$LEVEL" = "all" ]; then
-          # Optimize: check if image is already built/loaded by build job
-          if docker image inspect rustarium:latest >/dev/null 2>&1; then
-            echo "[INFO] OCI image rustarium:latest is already loaded. Running structure tests directly..."
-            hatch run -e oci python scripts/run_oci.py cstest
-          else
-            echo "[INFO] OCI image rustarium:latest not found. Building and running E2E tests..."
-            hatch run oci:tests-e2e
-          fi
-        else
-          if [ "$LEVEL" = "unit" ]; then
-            hatch run oci:tests-unit
-          elif [ "$LEVEL" = "integration" ]; then
-            hatch run oci:tests-int
-          fi
+        if [ ! -f "$IMAGE_TAR" ]; then
+          echo "[ERROR] Pre-built image tarball not found at: $IMAGE_TAR"
+          exit 1
         fi
+        echo "[INFO] Loading OCI image from $IMAGE_TAR..."
+        docker load -i "$IMAGE_TAR"
+        hatch run oci:tests-e2e

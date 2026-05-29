@@ -1,14 +1,44 @@
+# Copyright 2026 markurtz
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Unit tests for the settings module."""
 
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pydantic import ValidationError
-from pydantic_settings import BaseSettings
+from pydantic_settings import (
+    BaseSettings,
+    CliSettingsSource,
+    PydanticBaseSettingsSource,
+    PyprojectTomlConfigSettingsSource,
+)
 
 from rustarium.settings import Settings
+
+
+class MockSettingsSource(PydanticBaseSettingsSource):
+    """Mock settings source for testing customise_sources."""
+
+    def __call__(self) -> dict[str, Any]:
+        return {"project_root": Path("/test/tmp")}
+
+    def get_field_value(self, field: Any, field_name: str) -> tuple[Any, str, bool]:
+        return None, "", False
 
 
 class TestSettings:
@@ -52,6 +82,20 @@ class TestSettings:
         recreated_settings = Settings.model_validate(data_dict)
         assert recreated_settings.environment == valid_instances.environment
         assert recreated_settings.project_root == valid_instances.project_root
+
+    @pytest.mark.regression
+    def test_settings_customise_sources(self) -> None:
+        """Test customization of settings sources."""
+        init_source = MockSettingsSource(Settings)
+        sources = Settings.settings_customise_sources(
+            Settings, init_source, init_source, init_source, init_source
+        )
+        assert len(sources) == 5
+        assert sources[0] is init_source
+        assert isinstance(sources[1], PyprojectTomlConfigSettingsSource)
+        assert sources[2] is init_source
+        assert sources[3] is init_source
+        assert isinstance(sources[4], CliSettingsSource)
 
     @pytest.mark.smoke
     def test___str__(self, valid_instances: Settings) -> None:

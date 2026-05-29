@@ -13,12 +13,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 name: "Rust Quality"
-description: "Runs cargo fmt and clippy"
+description: "Runs rust lint and type checks"
 inputs:
   python-version:
-    description: "Python version to set up"
-    required: false
-    default: "3.10"
+    description: "Python version to run checks against"
+    required: true
   force-run:
     description: "Always run even if no changes are detected"
     required: false
@@ -27,19 +26,41 @@ runs:
   using: "composite"
   steps:
     - name: Detect changes
+      if: inputs.force-run != 'true'
       uses: dorny/paths-filter@d1c1ffe0248fe513906c8e24db8ea791d46f8590  # v3.0.3
       id: filter
       with:
         filters: .github/paths-filter.yml
+    - name: Evaluate changes
+      id: check
+      shell: bash
+      env:
+        FORCE_RUN: ${{ inputs.force-run }}
+        GITHUB_CHANGES: ${{ steps.filter.outputs.github_changes }}
+        RUST_QUALITY: ${{ steps.filter.outputs.rust_quality }}
+        PYPROJECT_CHANGES: ${{ steps.filter.outputs.pyproject_changes }}
+      run: |
+        if [[ "$FORCE_RUN" == "true" || \
+              "$GITHUB_CHANGES" == "true" || \
+              "$RUST_QUALITY" == "true" || \
+              "$PYPROJECT_CHANGES" == "true" ]]; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=false" >> "$GITHUB_OUTPUT"
+        fi
     - name: Set up Rust Environment
-      if: steps.filter.outputs.rust_quality == 'true' || inputs.force-run == 'true'
+      if: steps.check.outputs.run == 'true'
       uses: ./.github/actions/utility/setup-rust
       with:
         components: rustfmt, clippy
         python-version: ${{ inputs.python-version }}
-    - name: Run Rust Lint & Types
-      if: steps.filter.outputs.rust_quality == 'true' || inputs.force-run == 'true'
+    - name: Run Rust Lint
+      if: steps.check.outputs.run == 'true'
       shell: bash
       run: |-
         hatch run rust:lint
+    - name: Run Rust Type Checks
+      if: steps.check.outputs.run == 'true'
+      shell: bash
+      run: |-
         hatch run rust:types

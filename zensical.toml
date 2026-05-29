@@ -19,18 +19,27 @@ site_description = "A high-performance, telemetrized process orchestrator and sa
 site_author = "markurtz"
 repo_url = "https://github.com/markurtz/rustarium"
 repo_name = "markurtz/rustarium"
-nav = [
-    "index.md",
-    {"Getting Started" = ["getting-started/index.md", "getting-started/installation.md", "getting-started/quickstart.md"]},
-    {Guides = ["guides/index.md", "guides/github-workflows.md"]},
-    {Examples = ["examples/index.md"]},
-    {Reference = ["reference/index.md", "reference/cli.md", "reference/python_api.md", "reference/rust_api.md", "reference/python_coverage.md", "reference/rust_coverage.md"]},
-    {Community = ["community/index.md", "community/agents.md", "community/code-of-conduct.md", "community/contributing.md", "community/developing.md", "community/security.md", "community/support.md"]},
-]
+
+[project.extra.version]
+provider = "mike"
+default = "latest"
+
 
 [project.theme]
 variant = "modern"
 features = ["navigation.indexes"]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
 
 [project.plugins.macros]
 module_name = "docs/scripts/macros"

@@ -11,11 +11,7 @@ import pytest
 import rustarium.logging as logging_module
 from rustarium.__main__ import main
 from rustarium.logging import LoggingSettings, configure_logger
-from rustarium.version import (
-    __BUILD_METADATA__,
-    __GIT_METADATA__,
-    __VERSION_METADATA__,
-)
+from rustarium.version import __BUILD_METADATA__, __GIT_METADATA__, __VERSION_METADATA__
 
 
 @pytest.fixture
@@ -31,30 +27,20 @@ class TestMain:
 
     @pytest.mark.smoke
     def test_invocation(
-        self, monkeypatch: pytest.MonkeyPatch, capture_sink: StringIO
+        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
         """A smoke test ensuring the main entrypoint executes without crashing."""
-        original_configure = configure_logger
-
-        def mock_configure(settings: LoggingSettings | None = None) -> None:
-            if settings is None:
-                settings = LoggingSettings()
-            settings.level = "DEBUG"
-            settings.sink = capture_sink
-            settings.filter = False
-            settings.enqueue = False
-            original_configure(settings)
-
-        monkeypatch.setattr("rustarium.__main__.configure_logger", mock_configure)
         monkeypatch.setattr(sys, "argv", ["rustarium"])
 
         with pytest.raises(SystemExit) as exc_info:
             main()
 
         assert exc_info.value.code == 0
-        output = capture_sink.getvalue()
-        assert "Hello from rustarium" in output
-        assert "Settings:" in output
+        captured = capsys.readouterr()
+        assert (
+            "Rustarium: High-performance process orchestrator and sandbox"
+            in captured.out
+        )
 
     @pytest.mark.smoke
     def test_invocation_with_command(

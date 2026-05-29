@@ -13,116 +13,91 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 name: "Python Tests"
-description: "Runs python unit, integration, and e2e tests with optional coverage reporting"
+description: "Runs python unit, integration, and e2e tests as separate steps with output coverage\
+  \ reporting"
 inputs:
   python-version:
     description: "Python version to run checks against"
+    required: true
+  test-type:
+    description: "Type of tests to run: functional or e2e"
     required: false
-    default: "3.10"
-  test-level:
-    description: "Test level: unit, integration, e2e, or all"
-    required: false
-    default: "all"
+    default: "functional"
   test-category:
-    description: "Test category: smoke, sanity, regression, or all"
+    description: "Test category: smoke, sanity, regression, or all (supports combinations\
+      \ like 'smoke or sanity')"
     required: false
     default: "all"
-  generate-coverage:
-    description: "Generate test coverage report"
-    required: false
-    default: "false"
-  extra-args:
-    description: "Extra arguments to pass to pytest"
-    required: false
-    default: ""
   force-run:
     description: "Always run even if no changes are detected"
     required: false
     default: "false"
+outputs:
+  coverage-reports:
+    description: "Paths to the generated coverage report(s)"
+    value: ${{ steps.func-tests.outputs.coverage-reports || steps.e2e-tests.outputs.coverage-reports || '' }}
 runs:
   using: "composite"
   steps:
     - name: Detect changes
+      if: inputs.force-run != 'true'
       uses: dorny/paths-filter@d1c1ffe0248fe513906c8e24db8ea791d46f8590  # v3.0.3
       id: filter
       with:
         filters: .github/paths-filter.yml
+    - name: Evaluate changes
+      id: check
+      shell: bash
+      env:
+        FORCE_RUN: ${{ inputs.force-run }}
+        GITHUB_CHANGES: ${{ steps.filter.outputs.github_changes }}
+        SRC_CHANGES: ${{ steps.filter.outputs.src_changes }}
+        TESTS_CHANGES: ${{ steps.filter.outputs.tests_changes }}
+        PYPROJECT_CHANGES: ${{ steps.filter.outputs.pyproject_changes }}
+      run: |
+        if [[ "$FORCE_RUN" == "true" || \
+              "$GITHUB_CHANGES" == "true" || \
+              "$SRC_CHANGES" == "true" || \
+              "$TESTS_CHANGES" == "true" || \
+              "$PYPROJECT_CHANGES" == "true" ]]; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=false" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Evaluate test arguments
+      id: args
+      if: steps.check.outputs.run == 'true'
+      shell: bash
+      env:
+        TEST_CATEGORY: ${{ inputs.test-category }}
+      run: |-
+        if [ "$TEST_CATEGORY" != "all" ] && [ -n "$TEST_CATEGORY" ]; then
+          echo "args=-m \"$TEST_CATEGORY\"" >> "$GITHUB_OUTPUT"
+        else
+          echo "args=" >> "$GITHUB_OUTPUT"
+        fi
     - name: Set up Python & Hatch
-      if: steps.filter.outputs.python_tests == 'true' || inputs.force-run == 'true'
+      if: steps.check.outputs.run == 'true'
       uses: ./.github/actions/utility/setup-python
       with:
         python-version: ${{ inputs.python-version }}
-    - name: Run Python Tests
-      if: steps.filter.outputs.python_tests == 'true' || inputs.force-run == 'true'
+    - name: Run Python Functional Tests
+      id: func-tests
+      if: steps.check.outputs.run == 'true' && inputs.test-type == 'functional'
       shell: bash
       run: |-
-        LEVEL="${{ inputs.test-level }}"
-        CATEGORY="${{ inputs.test-category }}"
-        COV="${{ inputs.generate-coverage }}"
-        EXTRA="${{ inputs.extra-args }}"
-
-        # Construct pytest marker arguments if category is specified
-        ARGS="$EXTRA"
-        if [ "$CATEGORY" != "all" ] && [ -n "$CATEGORY" ]; then
-          ARGS="-m $CATEGORY $EXTRA"
-        fi
-        run_unit() {
-          echo "[INFO] Running Python unit tests..."
-          if [ "$COV" = "true" ]; then
-            hatch run python:tests-unit-cov $ARGS
-          else
-            hatch run python:tests-unit $ARGS
-          fi
-        }
-        run_int() {
-          echo "[INFO] Running Python integration tests..."
-          if [ "$COV" = "true" ]; then
-            hatch run python:tests-int-cov $ARGS
-          else
-            hatch run python:tests-int $ARGS
-          fi
-        }
-        run_e2e() {
-          # Check if a pre-built wheel is present in dist/
-          if [ -d "dist" ] && [ "$(find dist -name '*.whl' | wc -l)" -gt 0 ]; then
-            echo "[INFO] Found pre-built wheel in dist/. Installing and running E2E tests..."
-            hatch run -e python pip install --force-reinstall --no-deps --no-index --find-links=dist rustarium
-            if [ "$COV" = "true" ]; then
-              hatch run -e python pytest --cov=rustarium --cov-report=term --cov-report=markdown:coverage/python/coverage_tests-e2e.md tests/e2e $ARGS
-            else
-              hatch run -e python pytest tests/e2e $ARGS
-            fi
-          else
-            echo "[INFO] No pre-built wheel found in dist/. Building and running E2E tests locally..."
-            if [ "$COV" = "true" ]; then
-              hatch run python:tests-e2e-cov $ARGS
-            else
-              hatch run python:tests-e2e $ARGS
-            fi
-          fi
-        }
-        case "$LEVEL" in
-          unit)
-            run_unit
-            ;;
-          integration)
-            run_int
-            ;;
-          e2e)
-            run_e2e
-            ;;
-          all)
-            # Run functional (unit + integration)
-            if [ "$COV" = "true" ]; then
-              hatch run python:tests-func-cov $ARGS
-            else
-              hatch run python:tests-func $ARGS
-            fi
-            # Run E2E
-            run_e2e
-            ;;
-          *)
-            echo "Unknown test level: $LEVEL"
-            exit 1
-            ;;
-        esac
+        hatch run python:tests-func-cov ${{ steps.args.outputs.args }}
+        {
+          echo "coverage-reports<<EOF"
+          echo "coverage/python/coverage_tests-func.md"
+          echo "coverage/python/coverage_tests-unit.md"
+          echo "coverage/python/coverage_tests-int.md"
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+    - name: Run Python E2E Tests
+      id: e2e-tests
+      if: steps.check.outputs.run == 'true' && inputs.test-type == 'e2e'
+      shell: bash
+      run: |-
+        hatch run python:tests-e2e-cov ${{ steps.args.outputs.args }}
+        echo "coverage-reports=coverage/python/coverage_tests-e2e.md" >> "$GITHUB_OUTPUT"

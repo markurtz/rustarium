@@ -1,3 +1,19 @@
+<!--
+Copyright 2026 markurtz
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/markurtz/rustarium/main/docs/assets/branding/logo-dark.svg">
@@ -28,9 +44,6 @@
   </a>
   <br/>
   <!-- Issues & Support -->
-  <a href="https://github.com/markurtz/rustarium/issues?q=is%3Aissue+is%3Aclosed">
-    <img src="https://img.shields.io/github/issues-closed/markurtz/rustarium?label=Issues%20Closed" alt="Closed Issues">
-  </a>
   <a href="https://github.com/markurtz/rustarium/issues?q=is%3Aissue+is%3Aopen">
     <img src="https://img.shields.io/github/issues/markurtz/rustarium?label=Issues%20Open" alt="Open Issues">
   </a>
@@ -82,15 +95,15 @@ Coming soon!
 
 ## Core Concepts
 
-This project is built using modern Python tooling, enforcing strict code quality standards with Ruff and Mypy, and providing a robust Pydantic-driven settings architecture for configuration resolution.
+This project is built using modern Python tooling, enforcing strict code quality standards with Ruff and Astral's ty, and providing a robust Pydantic-driven settings architecture for configuration resolution.
 
 ### Component Architecture
 
 The repository is structured to separate documentation, application logic, and testing cleanly:
 
 - `src/rustarium/`: The primary application source code.
-- `tests/`: Comprehensive test suite ensuring reliability, organized into `unit/`, `integration/`, and `e2e/`.
-- `docs/`: Source code for the MkDocs Material documentation site, including step-by-step guides, references, and getting started tutorials.
+- `tests/`: Comprehensive test suite ensuring reliability, organized into `python/unit/`, `python/integration/`, and `e2e/`.
+- `docs/`: Source code for the Zensical documentation site, including step-by-step guides, references, and getting started tutorials.
 - `examples/`: Runnable reference projects demonstrating real-world configurations.
 - `.github/workflows/`: Advanced CI/CD pipelines governing the project lifecycle, built around reusable workflow templates.
 

@@ -2,19 +2,36 @@
 
 > A high-performance, telemetrized process orchestrator and sandbox for Python and WASM, forged in Rust.
 
-`rustarium` is designed to eliminate boilerplate and enforce consistency across an organization's repositories.
-For comprehensive context and full documentation, please see [llms-full.txt](llms-full.txt).
+`rustarium` provides secure execution environments, logging, and metrics for Python and WebAssembly processes.
+For complete, merged context containing the full codebase and all guides, see [llms-full.txt](llms-full.txt).
 
-## Docs
-- [Home](https://markurtz.github.io/rustarium/): Documentation site home page
-- [Getting Started](https://markurtz.github.io/rustarium/getting-started/): Installation, quickstart, and workflow guides
+## Primary Documentation Links
+- [Documentation Home](https://markurtz.github.io/rustarium/): Main site home page
+- [Getting Started](https://markurtz.github.io/rustarium/getting-started/): Onboarding, installation, and setup
 - [Guides](https://markurtz.github.io/rustarium/guides/): How-to guides for common tasks
-- [API Reference](https://markurtz.github.io/rustarium/reference/): Full API reference documentation
+- [API Reference](https://markurtz.github.io/rustarium/reference/): Complete API reference
 
-## Repository Files
-- [README.md](https://github.com/markurtz/rustarium/blob/main/README.md): Project overview and quick start
-- [AGENTS.md](https://github.com/markurtz/rustarium/blob/main/AGENTS.md): AI agent coding instructions
-- [DEVELOPING.md](https://github.com/markurtz/rustarium/blob/main/DEVELOPING.md): Developer setup guide
+## Architectural Topography
 
-## Optional
-- [Full Documentation](https://markurtz.github.io/rustarium/llms-full.txt): The complete concatenated documentation for rustarium
+### Configuration & Entrypoints
+- [pyproject.toml](pyproject.toml): Project settings, environment scripts, and Hatch metadata.
+- [AGENTS.md](AGENTS.md): Foundational agent development guidelines, build commands, and security boundaries.
+- [CLAUDE.md](CLAUDE.md): Direct pointer routing assistants to `AGENTS.md`.
+- [src/rustarium/__main__.py](src/rustarium/__main__.py): Standalone CLI entrypoint.
+
+### Core Python Modules
+- [src/rustarium/settings.py](src/rustarium/settings.py): Pydantic schemas validating configuration settings.
+- [src/rustarium/logging.py](src/rustarium/logging.py): Loguru logging setup and environment metrics.
+- [src/rustarium/client.py](src/rustarium/client.py): Python orchestrator client interface.
+- [src/rustarium/exceptions.py](src/rustarium/exceptions.py): Orchestrator-specific exception types.
+
+### Core Rust Extension (Maturin Bindings)
+- [Cargo.toml](Cargo.toml): Cargo workspace manifest.
+- [crates/rustarium-core/Cargo.toml](crates/rustarium-core/Cargo.toml): Core Rust crate manifest.
+- [crates/rustarium-core/src/lib.rs](crates/rustarium-core/src/lib.rs): Rust module bindings and PyO3 setup.
+- [crates/rustarium-core/src/sum.rs](crates/rustarium-core/src/sum.rs): Sandboxed computation functions.
+
+### Testing Suite Tiers
+- [tests/python/unit/](tests/python/unit/): Python unit test suite.
+- [tests/python/integration/](tests/python/integration/): Python integration test suite.
+- [tests/e2e/](tests/e2e/): High-level black-box orchestrator integration tests.

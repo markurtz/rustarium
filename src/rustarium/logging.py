@@ -1,3 +1,17 @@
+# Copyright 2026 markurtz
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """
 Loguru-based logging configuration and environment settings for rustarium.
 
@@ -9,11 +23,12 @@ across the codebase and build environments.
 from __future__ import annotations
 
 import contextlib
+import functools
 import json
 import sys
 import traceback
 from collections.abc import Callable
-from typing import Any, ClassVar, Literal
+from typing import Any, ClassVar, Literal, TypeVar, cast, overload
 
 from loguru import logger
 from pydantic import Field, field_validator
@@ -21,9 +36,15 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from rustarium.compat import opentelemetry_trace
 
-__all__ = ["LoggingSettings", "configure_logger", "logger"]
+__all__ = ["LoggingSettings", "autolog", "configure_logger", "logger"]
 
-_HANDLER_ID: int | None = None
+_LOG_ENTRY_FORMAT: str = "Calling function '{name}' with args={args}, kwargs={kwargs}"
+_LOG_EXIT_FORMAT: str = "Function '{name}' returned: {result}"
+_LOG_EXCEPTION_FORMAT: str = "Exception occurred in function '{name}': {exception}"
+
+_FuncT = TypeVar("_FuncT", bound=Callable[..., Any])
+
+_state: dict[str, int | None] = {"handler_id": None}
 
 
 class LoggingSettings(BaseSettings):
@@ -118,6 +139,156 @@ class LoggingSettings(BaseSettings):
         return value
 
 
+def configure_logger(settings: LoggingSettings | None = None) -> None:
+    """
+    Initializes the loguru logger with the provided settings or from the environment.
+
+    This function configures the global loguru logger instance based on the provided
+    ``LoggingSettings``. It handles enabling/disabling the logger, managing sinks,
+    and injecting the appropriate formatter (including OpenTelemetry).
+
+    Example:
+        .. code-block:: python
+
+            from rustarium.logging import configure_logger, LoggingSettings
+
+            configure_logger(LoggingSettings(level="DEBUG"))
+
+    :param settings: An optional instance of ``LoggingSettings``. If not provided,
+                     settings are automatically loaded from the environment.
+    :return: None
+    :raises ImportError: If OpenTelemetry formatting is explicitly enabled but the
+                         package is not installed.
+    """
+    settings = settings or LoggingSettings()
+
+    if not settings.enabled:
+        logger.disable("rustarium")
+        return
+
+    logger.enable("rustarium")
+
+    if settings.clear_loggers:
+        logger.remove()
+        _state["handler_id"] = None
+    elif isinstance(_state["handler_id"], int):
+        with contextlib.suppress(ValueError):
+            logger.remove(_state["handler_id"])
+        _state["handler_id"] = None
+
+    use_otel = settings.otel_formatting == "enable" or (
+        settings.otel_formatting == "auto" and opentelemetry_trace is not None
+    )
+    if settings.otel_formatting == "enable" and opentelemetry_trace is None:
+        raise ImportError(
+            "OpenTelemetry is not installed but 'otel_formatting' was set to 'enable'."
+        )
+
+    log_format = _otel_formatter if use_otel else settings.format
+    filter_val = "rustarium" if settings.filter is True else settings.filter
+
+    if isinstance(filter_val, (list, tuple, str)):
+        prefixes = (
+            tuple(filter_val)
+            if isinstance(filter_val, (list, tuple))
+            else (filter_val,)
+        )
+
+        def final_filter(record: dict[str, Any]) -> bool:
+            return bool(record["name"] and record["name"].startswith(prefixes))
+
+    else:
+        final_filter = None if filter_val is False else filter_val
+
+    _state["handler_id"] = logger.add(
+        cast("Any", settings.sink),
+        level=settings.level,
+        filter=cast("Any", final_filter),
+        format=cast("Any", log_format),
+        enqueue=settings.enqueue,
+        **settings.kwargs,
+    )
+
+
+@overload
+def autolog(func: _FuncT) -> _FuncT: ...
+
+
+@overload
+def autolog(
+    func: None = None,
+    *,
+    exception_log_level: str | None = "ERROR",
+) -> Callable[[_FuncT], _FuncT]: ...
+
+
+def autolog(
+    func: _FuncT | None = None,
+    *,
+    exception_log_level: str | None = "ERROR",
+) -> _FuncT | Callable[[_FuncT], _FuncT]:
+    """
+    Decorate a function to log call inputs, outputs, and any raised exceptions.
+
+    Examples:
+        Use as a direct decorator:
+
+        >>> @autolog
+        ... def add(a: int, b: int) -> int:
+        ...     return a + b
+
+        Use as a decorator factory call with defaults:
+
+        >>> @autolog()
+        ... def sub(a: int, b: int) -> int:
+        ...     return a - b
+
+        Use with a custom exception log level:
+
+        >>> @autolog(exception_log_level="WARNING")
+        ... def divide(a: int, b: int) -> float:
+        ...     return a / b
+
+    :param func: Target function to wrap, defaults to None.
+    :type func: Callable | None
+    :param exception_log_level: Log level for exception reporting,
+                                defaults to "ERROR".
+    :type exception_log_level: str | None
+    :return: The decorated wrapper or a decorator factory function.
+    :rtype: Callable
+    """
+
+    def decorator(func_to_wrap: _FuncT) -> _FuncT:
+        @functools.wraps(func_to_wrap)
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
+            func_name = getattr(func_to_wrap, "__qualname__", "function")
+            logger.debug(
+                _LOG_ENTRY_FORMAT.format(name=func_name, args=args, kwargs=kwargs)
+            )
+            try:
+                result = func_to_wrap(*args, **kwargs)
+            except Exception as error:
+                if exception_log_level == "ERROR":
+                    logger.opt(exception=error).error(
+                        _LOG_EXCEPTION_FORMAT.format(name=func_name, exception=error),
+                    )
+                elif exception_log_level is not None:
+                    logger.log(
+                        exception_log_level,
+                        _LOG_EXCEPTION_FORMAT.format(name=func_name, exception=error),
+                    )
+                raise error
+            else:
+                logger.debug(_LOG_EXIT_FORMAT.format(name=func_name, result=result))
+                return result
+
+        return cast("_FuncT", wrapper)
+
+    if func is None:
+        return decorator
+    return decorator(func)
+
+
 def _otel_formatter(record: dict[str, Any]) -> str:
     # Format the log record as an OpenTelemetry compliant JSON string.
     trace_id = span_id = trace_flags = None
@@ -139,6 +310,7 @@ def _otel_formatter(record: dict[str, Any]) -> str:
             "module": record["name"],
             "function": record["function"],
             "line": record["line"],
+            "process_id": record["process"].id,
             **record["extra"],
         },
     }
@@ -163,78 +335,11 @@ def _otel_formatter(record: dict[str, Any]) -> str:
         )
 
     # Escape braces so loguru doesn't interpret the JSON string as a format string
-    return json.dumps(log_record).replace("{", "{{").replace("}", "}}") + "\n"
-
-
-def configure_logger(settings: LoggingSettings | None = None) -> None:
-    """
-    Initializes the loguru logger with the provided settings or from the environment.
-
-    This function configures the global loguru logger instance based on the provided
-    ``LoggingSettings``. It handles enabling/disabling the logger, managing sinks,
-    and injecting the appropriate formatter (including OpenTelemetry).
-
-    Example:
-        .. code-block:: python
-
-            from rustarium.logging import configure_logger, LoggingSettings
-
-            configure_logger(LoggingSettings(level="DEBUG"))
-
-    :param settings: An optional instance of ``LoggingSettings``. If not provided,
-                     settings are automatically loaded from the environment.
-    :return: None
-    :raises ImportError: If OpenTelemetry formatting is explicitly enabled but the
-                         package is not installed.
-    """
-    global _HANDLER_ID  # noqa: PLW0603
-
-    settings = settings or LoggingSettings()
-
-    if not settings.enabled:
-        logger.disable("rustarium")
-        return
-
-    logger.enable("rustarium")
-
-    if settings.clear_loggers:
-        logger.remove()
-        _HANDLER_ID = None
-    elif isinstance(_HANDLER_ID, int):
-        with contextlib.suppress(ValueError):
-            logger.remove(_HANDLER_ID)
-        _HANDLER_ID = None
-
-    use_otel = settings.otel_formatting == "enable" or (
-        settings.otel_formatting == "auto" and opentelemetry_trace is not None
-    )
-    if settings.otel_formatting == "enable" and opentelemetry_trace is None:
-        raise ImportError(
-            "OpenTelemetry is not installed but 'otel_formatting' was set to 'enable'."
-        )
-
-    log_format = _otel_formatter if use_otel else settings.format
-    filter_val = "rustarium" if settings.filter is True else settings.filter
-
-    if isinstance(filter_val, (list, tuple)):
-        prefixes = tuple(filter_val)
-
-        def final_filter(record: dict[str, Any]) -> bool:
-            return bool(record["name"] and record["name"].startswith(prefixes))
-
-    elif isinstance(filter_val, str):
-
-        def final_filter(record: dict[str, Any]) -> bool:
-            return bool(record["name"] and record["name"].startswith(filter_val))
-
-    else:
-        final_filter = None if filter_val is False else filter_val  # type: ignore[assignment]
-
-    _HANDLER_ID = logger.add(
-        settings.sink,  # type: ignore[arg-type]
-        level=settings.level,
-        filter=final_filter,  # type: ignore[arg-type]
-        format=log_format,  # type: ignore[arg-type]
-        enqueue=settings.enqueue,
-        **settings.kwargs,
-    )
+    # Escape '<' and '>' to prevent loguru from interpreting them as color markup tags
+    return (
+        json.dumps(log_record)
+        .replace("{", "{{")
+        .replace("}", "}}")
+        .replace("<", "\\<")
+        .replace(">", "\\>")
+    ) + "\n"

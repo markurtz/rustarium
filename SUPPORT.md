@@ -1,6 +1,22 @@
-# Support for `rustarium`
+<!--
+Copyright 2026 markurtz
 
-We are excited to have you use `rustarium`! If you need help, please follow these guidelines to ensure you get support quickly and efficiently.
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+# Support for Rustarium
+
+We are excited to have you use Rustarium! If you need help, please follow these guidelines to ensure you get support quickly and efficiently.
 
 ## Security Vulnerabilities
 
@@ -25,10 +41,10 @@ If you cannot find an answer in the documentation or existing issues, please ope
 | :--------------------- | :-------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------- |
 | **Bug Report**         | [GitHub Issues](https://github.com/markurtz/rustarium/issues/new)           | Use the "Bug Report" template. Provide reproducible steps, environment details, and relevant logs.          |
 | **Feature Request**    | [GitHub Issues](https://github.com/markurtz/rustarium/issues/new)           | Use the "Feature Request" template. Clearly describe your use case and the problem the feature would solve. |
-| **Q&A / General Help** | [GitHub Discussions](https://github.com/markurtz/rustarium/discussions/new) | Start a discussion for questions about how to use `rustarium`, architecture queries, or advice.             |
+| **Q&A / General Help** | [GitHub Discussions](https://github.com/markurtz/rustarium/discussions/new) | Start a discussion for questions about how to use Rustarium or for general advice.                          |
 
 Feel free to join the conversation on GitHub Discussions to connect with other users and maintainers.
 
 ## Commercial Support
 
-At this time, there is no official commercial support available for `rustarium`. Support is provided on a best-effort basis by the open-source community and maintainers.
+At this time, there is no official commercial support available for Rustarium. Support is provided on a best-effort basis by the open-source community and maintainers.

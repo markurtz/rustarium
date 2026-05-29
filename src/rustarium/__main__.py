@@ -1,44 +1,66 @@
+# Copyright 2026 markurtz
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """
 Main entrypoint for the rustarium package.
 
 This module provides the executable routine when the package is run directly
-via the command line (e.g., ``python -m rustarium``). It initializes the logger
-and settings, outputting the current version and configuration to verify
-the installation and environment setup.
+via the command line (e.g., ``python -m rustarium``). It uses Typer to define
+the CLI application and commands.
 """
 
 from __future__ import annotations
 
-import click
+from typing import Annotated
 
-from rustarium import (
-    LoggingSettings,
-    Settings,
-    __version__,
-    configure_logger,
-    logger,
-)
+import typer
+
+from rustarium.logging import LoggingSettings, configure_logger, logger
+from rustarium.version import __version__
 
 __all__ = ["main"]
 
+app = typer.Typer(
+    help="Rustarium: High-performance process orchestrator and sandbox.",
+    context_settings={"help_option_names": ["-h", "--help"]},
+)
 
-@click.command(context_settings={"help_option_names": ["-h", "--help"]})
-@click.version_option(version=__version__, prog_name="rustarium")
-def main() -> None:
+
+@app.callback(invoke_without_command=True)
+def main_callback(
+    ctx: typer.Context,
+    version: Annotated[
+        bool | None,
+        typer.Option(
+            "--version",
+            "-v",
+            is_eager=True,
+            help="Show the application version and exit.",
+        ),
+    ] = None,
+) -> None:
     """
-    Execute the main routine.
-
-    Initializes application settings and logging, demonstrating the basic startup
-    flow of the application. It logs the current version and the loaded configuration
-    settings.
-
-    Example:
-        .. code-block:: python
-
-            from rustarium.__main__ import main
-
-            main()
+    Global setup for the CLI application.
+    Initializes application settings and logging.
     """
+    if version:
+        typer.echo(f"rustarium v{__version__}")
+        raise typer.Exit
+    if ctx.invoked_subcommand is None:
+        typer.echo(ctx.get_help())
+        raise typer.Exit
+
     configure_logger(
         LoggingSettings(
             enabled=True,
@@ -47,9 +69,38 @@ def main() -> None:
             filter=("rustarium", "__main__"),
         )
     )
-    logger.info("Hello from rustarium v{}!", __version__)
-    settings = Settings()
-    logger.info("Settings: {}", settings)
+
+
+@app.command()
+def diagnose() -> None:
+    """
+    Diagnose the system environment requirements.
+
+    Automated checks for OS support, cgroups v2 availability, Docker socket permissions,
+    and Python virtual environment state.
+
+    TODO: Implement diagnostic checks.
+    """
+    logger.info("Running Rustarium diagnostics...")
+    typer.echo("Diagnostic logic not yet implemented. (TODO)")
+
+
+@app.command()
+def setup() -> None:
+    """
+    Guide the user through configuring the local environment.
+
+    TODO: Implement setup wizard.
+    """
+    logger.info("Running Rustarium setup...")
+    typer.echo("Setup logic not yet implemented. (TODO)")
+
+
+def main() -> None:
+    """
+    Execute the main routine via Typer.
+    """
+    app()
 
 
 if __name__ == "__main__":

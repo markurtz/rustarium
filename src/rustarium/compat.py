@@ -1,3 +1,17 @@
+# Copyright 2026 markurtz
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """
 Compatibility abstractions for optional dependencies.
 
@@ -13,12 +27,15 @@ from __future__ import annotations
 import types
 from typing import Annotated
 
+_opentelemetry_trace: types.ModuleType | None
 try:
-    from opentelemetry import (
-        trace as _opentelemetry_trace,  # type: ignore[import-not-found]
+    from opentelemetry import (  # type: ignore[import-not-found, unused-ignore]
+        trace as _opentelemetry_trace_mod,
     )
+
+    _opentelemetry_trace = _opentelemetry_trace_mod
 except ImportError:
-    _opentelemetry_trace = None  # type: ignore[assignment]
+    _opentelemetry_trace = None
 
 __all__ = ["opentelemetry_trace"]
 
